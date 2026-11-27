@@ -1,24 +1,27 @@
 {% extends 'base.html' %}
 
-{% block title %}Início · StudyPlan{% endblock %}
+{% block title %}StudyPlan · Saiba o que revisar antes da prova{% endblock %}
 
 {% block content %}
 <!-- Apresentação -->
 <section class="topo py-5">
-    <div class="container">
-        <p class="fw-bold mb-2">Site open source e gratuito</p>
-        <h1 class="fw-bold mb-3">StudyPlan: organize os seus estudos</h1>
-        <p class="mb-4" style="max-width: 640px;">
-            Um site de código aberto para alunos se organizarem. Registre o que você estudou,
-            veja o seu aproveitamento em cada matéria e saiba o que revisar antes das provas.
+    <div class="container py-lg-4">
+        <p class="rotulo text-white mb-2">Gratuito e de código aberto</p>
+        <h1 class="fw-bold display-6 mb-3">Saiba o que revisar antes da prova</h1>
+        <p class="texto-apoio mb-4">
+            Monte o seu plano com as matérias do semestre, anote cada estudo em menos de um minuto
+            e veja, em palavras simples, onde você está bem e onde precisa estudar de novo.
         </p>
         <div class="d-flex flex-column flex-sm-row gap-2">
             {% if usuario %}
             <a href="{{ url_for('painel') }}" class="btn btn-light px-4">Ir para o meu painel</a>
             {% else %}
-            <a href="{{ url_for('cadastro') }}" class="btn btn-light px-4">Criar conta grátis</a>
+            <a href="{{ url_for('cadastro') }}" class="btn btn-light px-4">Criar minha conta grátis</a>
+            <form action="{{ url_for('entrar_demo') }}" method="post">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-light px-4 w-100">Ver um exemplo pronto</button>
+            </form>
             {% endif %}
-            <a href="#como-funciona" class="btn btn-outline-light px-4">Como funciona</a>
         </div>
     </div>
 </section>
@@ -30,24 +33,27 @@
 
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="card h-100 p-3">
-                    <p class="fw-bold text-primary mb-1">Passo 1</p>
-                    <h3 class="fw-bold">Cadastre suas matérias</h3>
-                    <p class="mb-0">Informe as disciplinas do semestre e a data de cada prova.</p>
+                <div class="card h-100 p-4">
+                    <p class="rotulo text-primary mb-2">Passo 1</p>
+                    <h3 class="fw-bold">Monte o seu plano</h3>
+                    <p class="mb-0">Escolha as matérias numa lista com mais de 150 opções, de Cálculo a Direito
+                        Civil, ou digite qualquer outra. Coloque a data da prova.</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card h-100 p-3">
-                    <p class="fw-bold text-primary mb-1">Passo 2</p>
-                    <h3 class="fw-bold">Registre cada estudo</h3>
-                    <p class="mb-0">Anote o tempo, o assunto, os exercícios feitos e quantos você acertou.</p>
+                <div class="card h-100 p-4">
+                    <p class="rotulo text-primary mb-2">Passo 2</p>
+                    <h3 class="fw-bold">Anote cada estudo</h3>
+                    <p class="mb-0">Quanto tempo estudou, qual assunto e, se fez exercícios, quantos acertou.
+                        Leva menos de um minuto.</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card h-100 p-3">
-                    <p class="fw-bold text-primary mb-1">Passo 3</p>
-                    <h3 class="fw-bold">Veja o que revisar</h3>
-                    <p class="mb-0">O StudyPlan mostra as matérias com acerto baixo e as provas mais próximas.</p>
+                <div class="card h-100 p-4">
+                    <p class="rotulo text-primary mb-2">Passo 3</p>
+                    <h3 class="fw-bold">Veja onde focar</h3>
+                    <p class="mb-0">O painel mostra a próxima prova, as matérias que precisam de revisão e
+                        o assunto em que você mais errou.</p>
                 </div>
             </div>
         </div>
@@ -57,38 +63,38 @@
 <!-- Exemplo de resultado -->
 <section id="exemplo" class="py-5 bg-white border-top border-bottom">
     <div class="container">
-        <h2 class="titulo-secao fw-bold">Um exemplo do que você vai ver</h2>
-        <p class="text-body-secondary">O resumo de um aluno depois de duas semanas usando o StudyPlan.</p>
+        <h2 class="titulo-secao fw-bold">O que você vai ver no painel</h2>
+        <p class="text-body-secondary">Um exemplo depois de duas semanas registrando os estudos.</p>
 
         <div class="table-responsive">
             <table class="table table-bordered align-middle">
-                <caption class="caption-top">Aproveitamento por matéria</caption>
+                <caption class="caption-top">Exemplo: o que revisar</caption>
                 <thead class="table-light">
                     <tr>
                         <th scope="col">Matéria</th>
-                        <th scope="col">Horas</th>
                         <th scope="col">Acerto</th>
                         <th scope="col">Situação</th>
+                        <th scope="col" class="d-none d-md-table-cell">Pior assunto</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td>Probabilidade e Estatística</td>
-                        <td>6 h</td>
                         <td>58%</td>
-                        <td><span class="badge text-wrap bg-danger-subtle text-danger-emphasis">Revisar</span></td>
+                        <td><span class="badge text-wrap bg-danger-subtle text-danger-emphasis"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Revisar</span></td>
+                        <td class="d-none d-md-table-cell">Variância · 8 de 14</td>
                     </tr>
                     <tr>
                         <td>Laboratório de Programação III</td>
-                        <td>4 h</td>
                         <td>72%</td>
-                        <td><span class="badge text-wrap bg-warning-subtle text-warning-emphasis">Atenção</span></td>
+                        <td><span class="badge text-wrap bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Atenção</span></td>
+                        <td class="d-none d-md-table-cell">Rotas no Flask · 7 de 10</td>
                     </tr>
                     <tr>
                         <td>Arquitetura de Computadores</td>
-                        <td>3 h</td>
                         <td>84%</td>
-                        <td><span class="badge text-wrap bg-success-subtle text-success-emphasis">Em dia</span></td>
+                        <td><span class="badge text-wrap bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle" aria-hidden="true"></i> Em dia</span></td>
+                        <td class="d-none d-md-table-cell">—</td>
                     </tr>
                 </tbody>
             </table>
@@ -96,13 +102,33 @@
     </div>
 </section>
 
-<!-- Código aberto -->
+<!-- Para quem é -->
 <section class="py-5">
     <div class="container">
+        <h2 class="titulo-secao fw-bold">Para quem é</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h3 class="fs-5 fw-bold"><i class="bi bi-mortarboard text-primary" aria-hidden="true"></i> Universitários</h3>
+                <p class="mb-0">Para acompanhar várias matérias ao mesmo tempo e não deixar tudo para a véspera.</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="fs-5 fw-bold"><i class="bi bi-briefcase text-primary" aria-hidden="true"></i> Quem trabalha e estuda</h3>
+                <p class="mb-0">Para aproveitar bem os poucos minutos livres, sabendo exatamente o que estudar.</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="fs-5 fw-bold"><i class="bi bi-journal-check text-primary" aria-hidden="true"></i> Concursos e ENEM</h3>
+                <p class="mb-0">Para medir o acerto nas questões e ver em que matéria investir mais tempo.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Código aberto -->
+<section class="py-5 bg-white border-top">
+    <div class="container">
         <h2 class="titulo-secao fw-bold">Código aberto</h2>
-        <p style="max-width: 640px;">
-            O StudyPlan é open source: o código fica público no GitHub e qualquer aluno pode usar,
-            estudar e sugerir melhorias.
+        <p class="texto-apoio">
+            O código do StudyPlan é público no GitHub. Qualquer pessoa pode usar, estudar e sugerir melhorias.
         </p>
         <a href="https://github.com/joaoebrahim/projeto-programacao-e-ihc" class="btn btn-outline-primary">
             <i class="bi bi-github" aria-hidden="true"></i> Ver o código no GitHub

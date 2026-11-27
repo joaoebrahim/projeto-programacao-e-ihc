@@ -1,0 +1,11 @@
+{# Ajudas para destacar o campo que deu erro no servidor.
+   Uso: {% import '_partials/form.html' as f with context %}
+        class="form-control{{ f.inv('nome') }}" {{ f.attrs('nome', 'dica-nome') }} #}
+
+{% macro inv(nome) %}{% if campo == nome %} is-invalid{% endif %}{% endmacro %}
+
+{% macro attrs(nome, dica='') -%}
+{%- set ids = [dica, 'erro-form' if campo == nome else ''] | select | join(' ') -%}
+{%- if ids %} aria-describedby="{{ ids }}"{% endif -%}
+{%- if campo == nome %} aria-invalid="true" autofocus{% endif -%}
+{%- endmacro %}

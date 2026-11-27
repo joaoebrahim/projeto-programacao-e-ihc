@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% import '_partials/form.html' as f with context %}
 
 {% block title %}Criar conta · StudyPlan{% endblock %}
 
@@ -8,36 +9,49 @@
         <div class="row justify-content-center">
             <div class="col-sm-10 col-md-7 col-lg-5">
                 <div class="card p-4">
-                    <h1 class="fw-bold mb-1">Criar conta</h1>
-                    <p class="text-body-secondary mb-4">Leva menos de um minuto. Todos os campos são obrigatórios.</p>
+                    <h1 class="fw-bold mb-1">Crie a sua conta</h1>
+                    <p class="text-body-secondary mb-4">É grátis e leva menos de um minuto. Todos os campos são obrigatórios.</p>
 
                     {% include '_partials/erro_form.html' %}
 
                     <form action="{{ url_for('cadastro_enviar') }}" method="post" novalidate>
                         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         <div class="mb-3">
-                            <label for="nome" class="form-label">Nome</label>
-                            <input type="text" id="nome" name="nome" class="form-control" value="{{ valores.nome }}"
-                                placeholder="Seu nome" autocomplete="name" required autofocus>
+                            <label for="nome" class="form-label">Seu nome</label>
+                            <input type="text" id="nome" name="nome" class="form-control{{ f.inv('nome') }}" value="{{ valores.nome or '' }}"
+                                placeholder="Ex.: Ana Souza" autocomplete="name" required {{ f.attrs('nome') }}
+                                {% if not campo %}autofocus{% endif %}>
                         </div>
                         <div class="mb-3">
                             <label for="email" class="form-label">E-mail</label>
-                            <input type="email" id="email" name="email" class="form-control" value="{{ valores.email }}"
-                                placeholder="seu@email.com" autocomplete="email" required>
+                            <input type="email" id="email" name="email" class="form-control{{ f.inv('email') }}" value="{{ valores.email or '' }}"
+                                placeholder="seu@email.com" autocomplete="email" required {{ f.attrs('email') }}>
                         </div>
                         <div class="mb-3">
-                            <label for="senha" class="form-label">Senha</label>
-                            <input type="password" id="senha" name="senha" class="form-control" minlength="6"
-                                autocomplete="new-password" required aria-describedby="dica-senha">
+                            <label for="senha" class="form-label">Crie uma senha</label>
+                            <div class="campo-com-botao">
+                                <input type="password" id="senha" name="senha" class="form-control{{ f.inv('senha') }}" minlength="6"
+                                    autocomplete="new-password" required {{ f.attrs('senha', 'dica-senha') }}>
+                                <button type="button" class="btn btn-outline-secondary" data-mostrar-senha="senha"
+                                    aria-controls="senha" aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i> Mostrar
+                                </button>
+                            </div>
                             <div id="dica-senha" class="form-text">Pelo menos 6 caracteres.</div>
                         </div>
                         <div class="mb-4">
-                            <label for="senha2" class="form-label">Confirmar senha</label>
-                            <input type="password" id="senha2" name="senha2" class="form-control"
-                                autocomplete="new-password" required aria-describedby="dica-senha2">
-                            <div id="dica-senha2" class="form-text">Digite a mesma senha de novo.</div>
+                            <label for="senha2" class="form-label">Repita a senha</label>
+                            <div class="campo-com-botao">
+                                <input type="password" id="senha2" name="senha2" class="form-control{{ f.inv('senha2') }}"
+                                    autocomplete="new-password" required {{ f.attrs('senha2', 'dica-senha2') }}>
+                                <button type="button" class="btn btn-outline-secondary" data-mostrar-senha="senha2"
+                                    aria-controls="senha2" aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i> Mostrar
+                                </button>
+                            </div>
+                            <div id="dica-senha2" class="form-text" aria-live="polite">Digite a mesma senha de novo.</div>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Criar conta</button>
+                        <button type="submit" class="btn btn-primary w-100">Criar conta e começar</button>
                     </form>
 
                     <p class="text-center text-body-secondary mt-4 mb-0">

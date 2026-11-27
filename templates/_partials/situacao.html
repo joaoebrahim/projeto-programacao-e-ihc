@@ -1,10 +1,13 @@
-{# Selo de situação. Usa texto + cor (a cor nunca é a única informação). #}
-{% if materia.exercicios == 0 %}
-<span class="badge text-wrap bg-secondary-subtle text-secondary-emphasis">Sem registros</span>
-{% elif materia.acerto < 70 %}
-<span class="badge text-wrap bg-danger-subtle text-danger-emphasis">Revisar</span>
-{% elif materia.acerto < 80 %}
-<span class="badge text-wrap bg-warning-subtle text-warning-emphasis">Atenção</span>
+{# Selo de situação. Sempre palavra + ícone + cor (a cor nunca é a única informação). #}
+{% set s = materia.situacao %}
+{% if s == 'revisar' %}
+<span class="badge text-wrap bg-danger-subtle text-danger-emphasis"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Revisar</span>
+{% elif s == 'atencao' %}
+<span class="badge text-wrap bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Atenção</span>
+{% elif s == 'em_dia' %}
+<span class="badge text-wrap bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle" aria-hidden="true"></i> Em dia</span>
+{% elif s == 'sem_exercicios' %}
+<span class="badge text-wrap bg-info-subtle text-info-emphasis"><i class="bi bi-book" aria-hidden="true"></i> Sem exercícios</span>
 {% else %}
-<span class="badge text-wrap bg-success-subtle text-success-emphasis">Em dia</span>
+<span class="badge text-wrap bg-secondary-subtle text-secondary-emphasis"><i class="bi bi-dash-circle" aria-hidden="true"></i> Sem estudos</span>
 {% endif %}

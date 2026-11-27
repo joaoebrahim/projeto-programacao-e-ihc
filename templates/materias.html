@@ -8,10 +8,12 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
             <div>
                 <h1 class="fw-bold mb-1">Minhas matérias</h1>
-                <p class="text-body-secondary mb-0">Acompanhe o seu aproveitamento em cada disciplina do semestre.</p>
+                <p class="text-body-secondary mb-0">
+                    {% if materias %}{{ materias | length }} matéria(s) no seu plano, ordenadas pela data da prova.{% else %}O seu plano ainda está vazio.{% endif %}
+                </p>
             </div>
             <a href="{{ url_for('materia_nova') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nova matéria
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar matéria
             </a>
         </div>
 
@@ -23,47 +25,41 @@
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Matéria</th>
-                                <th scope="col" class="d-none d-md-table-cell">Professor(a)</th>
-                                <th scope="col" class="d-none d-md-table-cell">Próxima prova</th>
-                                <th scope="col" class="d-none d-md-table-cell">Tempo</th>
-                                <th scope="col">Acerto</th>
                                 <th scope="col">Situação</th>
+                                <th scope="col">Acerto</th>
+                                <th scope="col" class="d-none d-md-table-cell">Tempo</th>
+                                <th scope="col" class="d-none d-md-table-cell">Próxima prova</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for materia in materias %}
                             <tr>
-                                <td class="fw-semibold">
-                                    <a href="{{ url_for('materia', id=materia.id) }}">{{ materia.nome }}</a>
-                                </td>
-                                <td class="d-none d-md-table-cell">{{ materia.professor or '—' }}</td>
-                                <td class="d-none d-md-table-cell">{{ materia.data_prova | data_br }}</td>
-                                <td class="d-none d-md-table-cell">{{ materia.minutos | horas }}</td>
                                 <td>
-                                    {% if materia.exercicios == 0 %}
-                                    —
-                                    {% else %}
-                                    {{ materia.acerto }}%
-                                    {% endif %}
+                                    <a href="{{ url_for('materia', id=materia.id) }}" class="fw-semibold">{{ materia.nome }}</a>
+                                    {% if materia.professor %}<span class="d-block small text-body-secondary">{{ materia.professor }}</span>{% endif %}
                                 </td>
                                 <td>{% include '_partials/situacao.html' %}</td>
+                                <td class="text-nowrap">{% include '_partials/acerto.html' %}</td>
+                                <td class="d-none d-md-table-cell">{{ materia.minutos | horas }}</td>
+                                <td class="d-none d-md-table-cell">
+                                    {{ materia.data_prova | data_br }}
+                                    {% if materia.data_prova %}<span class="d-block small text-body-secondary">{{ materia.data_prova | dias_ate }}</span>{% endif %}
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="6" class="text-center py-4">
+                                <td colspan="5" class="text-center py-4">
                                     <i class="bi bi-journal-plus fs-2 text-body-secondary" aria-hidden="true"></i>
-                                    <p class="fw-semibold mb-1">Você ainda não cadastrou nenhuma matéria</p>
-                                    <p class="text-body-secondary mb-3">Comece pela matéria da sua próxima prova.</p>
-                                    <a href="{{ url_for('materia_nova') }}" class="btn btn-outline-primary">Cadastrar matéria</a>
+                                    <p class="fw-semibold mb-1">Nenhuma matéria no seu plano ainda</p>
+                                    <p class="text-body-secondary mb-3">Comece pela matéria da sua próxima prova. Há mais de 150 na lista.</p>
+                                    <a href="{{ url_for('materia_nova') }}" class="btn btn-outline-primary">Adicionar matéria</a>
                                 </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-                <p class="small text-body-secondary mt-3 mb-0">
-                    Revisar: acerto abaixo de 70% · Atenção: de 70% a 79% · Em dia: 80% ou mais
-                </p>
+                {% if materias %}{% include '_partials/legenda.html' %}{% endif %}
             </div>
         </div>
     </div>

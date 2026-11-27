@@ -1,0 +1,6 @@
+{# Acerto em texto + barra decorativa. Usa a variável "materia". #}
+{% if materia.exercicios == 0 %}
+<span class="text-body-secondary">—</span>
+{% else %}
+<span class="fw-semibold">{{ materia.acerto }}%</span><span class="barra-acerto d-none d-sm-inline-block" aria-hidden="true"><span class="barra-{{ materia.situacao }}" style="width: {{ materia.acerto }}%"></span></span>
+{% endif %}

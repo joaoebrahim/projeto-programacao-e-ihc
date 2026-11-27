@@ -1,81 +1,118 @@
 {% extends 'base.html' %}
+{% import '_partials/form.html' as f with context %}
 
-{% block title %}Registrar estudo · StudyPlan{% endblock %}
+{% set editando = estudo is not none %}
+
+{% block title %}{% if editando %}Editar estudo{% else %}Registrar estudo{% endif %} · StudyPlan{% endblock %}
 
 {% block content %}
 <section class="py-5">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-10 col-lg-7">
-                <h1 class="fw-bold mb-1">Registrar estudo</h1>
-                <p class="text-body-secondary mb-4">Anote o que você estudou. Os campos com * são obrigatórios.</p>
+                <h1 class="fw-bold mb-1">{% if editando %}Editar estudo{% else %}Registrar estudo{% endif %}</h1>
+                <p class="text-body-secondary mb-4">
+                    {% if editando %}Corrija o que precisar e salve.{% else %}Anote o que você estudou. Leva menos de um minuto.{% endif %}
+                    Os campos com * são obrigatórios.
+                </p>
 
                 {% if not materias %}
                 <div class="card p-4 text-center">
                     <i class="bi bi-journal-plus fs-2 text-body-secondary" aria-hidden="true"></i>
-                    <p class="fw-semibold mb-1">Primeiro cadastre uma matéria</p>
-                    <p class="text-body-secondary mb-3">Todo estudo fica dentro de uma matéria.</p>
-                    <a href="{{ url_for('materia_nova') }}" class="btn btn-primary">Cadastrar matéria</a>
+                    <p class="fw-semibold mb-1">Primeiro adicione uma matéria</p>
+                    <p class="text-body-secondary mb-3">Todo estudo fica guardado dentro de uma matéria do seu plano.</p>
+                    <a href="{{ url_for('materia_nova') }}" class="btn btn-primary">Adicionar matéria</a>
                 </div>
                 {% else %}
 
                 {% include '_partials/erro_form.html' %}
 
                 <div class="card p-4">
-                    <form id="form-registro" action="{{ url_for('registrar_enviar') }}" method="post">
+                    <form id="form-registro" method="post"
+                        action="{{ url_for('estudo_editar_enviar', id=estudo.id) if editando else url_for('registrar_enviar') }}">
                         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-                        <div class="mb-3">
-                            <label for="materia" class="form-label">Matéria *</label>
-                            <select id="materia" name="materia" class="form-select" required>
-                                <option value="">Escolha a matéria</option>
-                                {% for materia in materias %}
-                                <option value="{{ materia.id }}" {% if valores.materia|string == materia.id|string %}selected{% endif %}>{{ materia.nome }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-sm-6">
-                                <label for="data" class="form-label">Data *</label>
-                                <input type="date" id="data" name="data" class="form-control" value="{{ valores.data or '' }}" required>
+
+                        <fieldset class="mb-4">
+                            <legend class="fs-5 fw-bold">O que você estudou</legend>
+                            <div class="mb-3">
+                                <label for="materia" class="form-label">Matéria *</label>
+                                <select id="materia" name="materia" class="form-select{{ f.inv('materia') }}" required {{ f.attrs('materia') }}>
+                                    <option value="">Escolha a matéria</option>
+                                    {% for materia in materias %}
+                                    <option value="{{ materia.id }}" {% if valores.materia|string == materia.id|string %}selected{% endif %}>{{ materia.nome }}</option>
+                                    {% endfor %}
+                                </select>
                             </div>
-                            <div class="col-sm-6">
-                                <label for="tempo" class="form-label">Tempo (minutos) *</label>
-                                <input type="number" id="tempo" name="tempo" class="form-control" min="1" max="600"
-                                    value="{{ valores.tempo or '' }}" placeholder="Ex.: 90" required aria-describedby="dica-tempo">
-                                <div id="dica-tempo" class="form-text">1 hora = 60 minutos.</div>
+                            <div class="mb-3">
+                                <label for="assunto" class="form-label">Assunto *</label>
+                                <input type="text" id="assunto" name="assunto" class="form-control{{ f.inv('assunto') }}" maxlength="120"
+                                    value="{{ valores.assunto or '' }}" placeholder="Ex.: Frações" required {{ f.attrs('assunto') }}>
                             </div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="assunto" class="form-label">Assunto *</label>
-                            <input type="text" id="assunto" name="assunto" class="form-control" maxlength="120"
-                                value="{{ valores.assunto or '' }}" placeholder="Ex.: Desvio padrão" required>
-                        </div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-sm-6">
-                                <label for="exercicios" class="form-label">Exercícios feitos *</label>
-                                <input type="number" id="exercicios" name="exercicios" class="form-control" min="0" max="500"
-                                    value="{{ valores.exercicios or '' }}" placeholder="Ex.: 10" required aria-describedby="dica-exercicios">
-                                <div id="dica-exercicios" class="form-text">Se não fez exercícios, coloque 0.</div>
+                            <div class="mb-3">
+                                <label for="data" class="form-label">Quando você estudou? *</label>
+                                <div class="atalhos-data d-flex gap-2 mb-2" role="group" aria-label="Atalhos de data">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-data="{{ hoje }}" aria-pressed="false">Hoje</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-data="{{ ontem }}" aria-pressed="false">Ontem</button>
+                                </div>
+                                <input type="date" id="data" name="data" class="form-control{{ f.inv('data') }}" max="{{ hoje }}"
+                                    value="{{ valores.data or '' }}" required {{ f.attrs('data', 'dica-data') }}>
+                                <div id="dica-data" class="form-text">Confira a data: ela começa preenchida com hoje.</div>
                             </div>
-                            <div class="col-sm-6">
-                                <label for="acertos" class="form-label">Exercícios certos *</label>
-                                <input type="number" id="acertos" name="acertos" class="form-control" min="0" max="500"
-                                    value="{{ valores.acertos or '' }}" placeholder="Ex.: 7" required aria-describedby="dica-acertos">
-                                <div id="dica-acertos" class="form-text">Não pode ser maior que os exercícios feitos.</div>
+                            <div class="mb-1">
+                                <span class="form-label d-block" id="rotulo-tempo">Por quanto tempo? *</span>
+                                <div class="row g-2" role="group" aria-labelledby="rotulo-tempo">
+                                    <div class="col-6">
+                                        <label for="horas" class="form-label small text-body-secondary mb-1">Horas</label>
+                                        <input type="number" id="horas" name="horas" class="form-control{{ f.inv('horas') }}" min="0" max="10"
+                                            inputmode="numeric" value="{{ valores.horas if valores.horas is defined and valores.horas is not none else '' }}" placeholder="0"
+                                            {{ f.attrs('horas', 'tempo-total') }}>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="minutos" class="form-label small text-body-secondary mb-1">Minutos</label>
+                                        <input type="number" id="minutos" name="minutos" class="form-control{{ f.inv('minutos') }}" min="0" max="59"
+                                            inputmode="numeric" value="{{ valores.minutos if valores.minutos is defined and valores.minutos is not none else '' }}" placeholder="0"
+                                            {{ f.attrs('minutos', 'tempo-total') }}>
+                                    </div>
+                                </div>
+                                <div class="form-text" id="tempo-total" aria-live="polite">Ex.: 1 hora e meia = 1 hora e 30 minutos.</div>
                             </div>
-                        </div>
+                        </fieldset>
+
+                        <fieldset class="mb-4">
+                            <legend class="fs-5 fw-bold">Exercícios <span class="text-body-secondary fw-normal fs-6">(se não fez, deixe 0)</span></legend>
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <label for="exercicios" class="form-label">Quantos você fez?</label>
+                                    <input type="number" id="exercicios" name="exercicios" class="form-control{{ f.inv('exercicios') }}" min="0" max="500"
+                                        inputmode="numeric" value="{{ valores.exercicios if valores.exercicios is defined and valores.exercicios not in (none, '') else 0 }}"
+                                        {{ f.attrs('exercicios') }}>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="acertos" class="form-label">Quantos você acertou?</label>
+                                    <input type="number" id="acertos" name="acertos" class="form-control{{ f.inv('acertos') }}" min="0" max="500"
+                                        inputmode="numeric" value="{{ valores.acertos if valores.acertos is defined and valores.acertos not in (none, '') else 0 }}"
+                                        {{ f.attrs('acertos', 'dica-acertos') }}>
+                                    <div id="dica-acertos" class="form-text">Não pode ser maior que o número de exercícios feitos.</div>
+                                </div>
+                            </div>
+                        </fieldset>
+
                         <div class="mb-4">
-                            <label for="observacoes" class="form-label">Observações</label>
-                            <textarea id="observacoes" name="observacoes" class="form-control" rows="3"
+                            <label for="observacoes" class="form-label">Observações <span class="text-body-secondary fw-normal">(opcional)</span></label>
+                            <textarea id="observacoes" name="observacoes" class="form-control" rows="2"
                                 placeholder="Dúvidas ou o que revisar depois">{{ valores.observacoes or '' }}</textarea>
                         </div>
+
                         <div id="carregando" class="alert alert-info" role="status">
                             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                            Salvando o seu estudo, aguarde...
+                            Salvando, aguarde...
                         </div>
                         <div class="d-flex flex-column flex-sm-row gap-2">
-                            <button type="submit" id="botao-registrar" class="btn btn-primary flex-grow-1">Registrar estudo</button>
-                            <button type="reset" class="btn btn-outline-secondary">Limpar</button>
+                            <button type="submit" id="botao-registrar" class="btn btn-primary flex-grow-1">
+                                {% if editando %}Salvar alterações{% else %}Registrar estudo{% endif %}
+                            </button>
+                            <a href="{{ url_for('materia', id=valores.materia) if valores.materia else url_for('painel') }}"
+                                class="btn btn-outline-secondary">Cancelar</a>
                         </div>
                     </form>
                 </div>

@@ -4,7 +4,7 @@
             <img src="/img/logo.svg" alt="" width="32" height="32"> StudyPlan
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menu">
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir ou fechar o menu">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
@@ -26,11 +26,13 @@
                         {% if request.endpoint == 'minhas_materias' %}aria-current="page"{% endif %}
                         href="{{ url_for('minhas_materias') }}">Matérias</a>
                 </li>
+                {% if tem_materias %}
                 <li class="nav-item">
                     <a class="nav-link {% if request.endpoint in ['registrar', 'registrar_enviar'] %}active{% endif %}"
                         {% if request.endpoint in ['registrar', 'registrar_enviar'] %}aria-current="page"{% endif %}
                         href="{{ url_for('registrar') }}">Registrar estudo</a>
                 </li>
+                {% endif %}
                 {% endif %}
                 <li class="nav-item">
                     <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}"
@@ -44,7 +46,7 @@
                 <a href="{{ url_for('perfil') }}"
                     class="btn btn-outline-primary {% if request.endpoint == 'perfil' %}active{% endif %}"
                     {% if request.endpoint == 'perfil' %}aria-current="page"{% endif %}>
-                    <i class="bi bi-person-circle" aria-hidden="true"></i> {{ usuario.nome.split()[0] }}
+                    <i class="bi bi-person-circle" aria-hidden="true"></i> {{ usuario.nome.split()[0] }}<span class="visually-hidden"> (meu perfil)</span>
                 </a>
                 <form action="{{ url_for('sair') }}" method="post">
                     <input type="hidden" name="csrf" value="{{ csrf_token() }}">

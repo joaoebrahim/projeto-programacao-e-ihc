@@ -8,7 +8,9 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
             <div>
                 <h1 class="fw-bold mb-1">Olá, {{ usuario.nome.split()[0] }}!</h1>
-                <p class="text-body-secondary mb-0">Este é o resumo dos seus estudos no semestre.</p>
+                <p class="text-body-secondary mb-0">
+                    {% if materias %}Veja onde você está bem e o que estudar agora.{% else %}Vamos montar o seu plano de estudos.{% endif %}
+                </p>
             </div>
             {% if materias %}
             <a href="{{ url_for('registrar') }}" class="btn btn-primary">
@@ -20,16 +22,15 @@
         {% if not materias %}
         <!-- Primeiro acesso: guia em 3 passos -->
         <div class="card p-4">
-            <h2 class="fs-4 fw-bold mb-2">Vamos começar?</h2>
-            <p class="text-body-secondary">Em três passos você já vê o que precisa revisar.</p>
+            <h2 class="fs-4 fw-bold mb-2">Comece em 3 passos</h2>
             <ol class="mb-4">
-                <li>Cadastre uma matéria e a data da prova;</li>
-                <li>Registre um estudo (tempo, assunto, exercícios e acertos);</li>
-                <li>Volte aqui para ver o seu aproveitamento.</li>
+                <li class="mb-1"><strong>Adicione uma matéria</strong> ao seu plano e a data da prova;</li>
+                <li class="mb-1"><strong>Registre um estudo:</strong> tempo, assunto e, se fez exercícios, quantos acertou;</li>
+                <li><strong>Volte aqui</strong> para ver o que precisa revisar.</li>
             </ol>
             <div>
                 <a href="{{ url_for('materia_nova') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar a primeira matéria
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar a primeira matéria
                 </a>
             </div>
         </div>
@@ -38,27 +39,31 @@
         <!-- Resumo -->
         <div class="row g-3 mb-5">
             <div class="col-md-4">
-                <div class="card h-100 p-3">
-                    <p class="text-body-secondary small mb-1"><i class="bi bi-stopwatch text-primary" aria-hidden="true"></i> Tempo estudado</p>
-                    <p class="fs-3 fw-bold mb-0">{{ resumo.minutos | horas }}</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 p-3">
-                    <p class="text-body-secondary small mb-1"><i class="bi bi-bar-chart text-primary" aria-hidden="true"></i> Acerto geral</p>
-                    <p class="fs-3 fw-bold mb-0">{% if resumo.acerto is none %}—{% else %}{{ resumo.acerto }}%{% endif %}</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 p-3">
-                    <p class="text-body-secondary small mb-1"><i class="bi bi-calendar-event text-primary" aria-hidden="true"></i> Próxima prova</p>
+                <div class="card card-numero h-100 p-3">
+                    <p class="rotulo mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i> Próxima prova</p>
                     {% if resumo.proxima %}
-                    <p class="fs-3 fw-bold mb-0">{{ resumo.proxima.data_prova | data_br }}</p>
-                    <p class="text-body-secondary small mb-0">{{ resumo.proxima.nome }}</p>
+                    <p class="numero">{{ resumo.proxima.data_prova | data_br }}</p>
+                    <p class="mb-0">{{ resumo.proxima.nome }} · <strong>{{ resumo.proxima.data_prova | dias_ate }}</strong></p>
                     {% else %}
-                    <p class="fs-3 fw-bold mb-0">—</p>
-                    <p class="text-body-secondary small mb-0">Nenhuma prova marcada</p>
+                    <p class="numero">—</p>
+                    <p class="text-body-secondary mb-0">Nenhuma prova marcada. <a href="{{ url_for('minhas_materias') }}">Adicionar data</a></p>
                     {% endif %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-numero h-100 p-3">
+                    <p class="rotulo mb-1"><i class="bi bi-bar-chart" aria-hidden="true"></i> Acerto em todas as matérias</p>
+                    <p class="numero">{% if resumo.acerto is none %}—{% else %}{{ resumo.acerto }}%{% endif %}</p>
+                    <p class="text-body-secondary mb-0">
+                        {% if resumo.acerto is none %}Registre exercícios para medir.{% else %}{{ resumo.em_dia }} de {{ materias | length }} matéria(s) em dia{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-numero h-100 p-3">
+                    <p class="rotulo mb-1"><i class="bi bi-stopwatch" aria-hidden="true"></i> Tempo estudado</p>
+                    <p class="numero">{{ resumo.minutos | horas }}</p>
+                    <p class="text-body-secondary mb-0">somando todas as matérias</p>
                 </div>
             </div>
         </div>
@@ -69,42 +74,47 @@
             <div class="card-body p-2 p-sm-3">
                 <div class="table-responsive">
                     <table class="table table-bordered align-middle mb-0">
-                        <caption>Matérias com acerto abaixo de 80% ou ainda sem estudos.</caption>
+                        <caption class="caption-top">Da mais urgente para a menos urgente. Matérias em dia não aparecem aqui.</caption>
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Matéria</th>
-                                <th scope="col" class="d-none d-md-table-cell">Próxima prova</th>
-                                <th scope="col">Acerto</th>
                                 <th scope="col">Situação</th>
+                                <th scope="col">Acerto</th>
+                                <th scope="col" class="d-none d-lg-table-cell">Pior assunto</th>
+                                <th scope="col" class="d-none d-md-table-cell">Prova</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for materia in materias if materia.exercicios == 0 or materia.acerto < 80 %}
+                            {% for materia in revisar %}
                             <tr>
                                 <td class="fw-semibold">
                                     <a href="{{ url_for('materia', id=materia.id) }}">{{ materia.nome }}</a>
                                 </td>
-                                <td class="d-none d-md-table-cell">{{ materia.data_prova | data_br }}</td>
-                                <td>
-                                    {% if materia.exercicios == 0 %}
-                                    —
-                                    {% else %}
-                                    {{ materia.acerto }}%
-                                    {% endif %}
-                                </td>
                                 <td>{% include '_partials/situacao.html' %}</td>
+                                <td class="text-nowrap">{% include '_partials/acerto.html' %}</td>
+                                <td class="d-none d-lg-table-cell">
+                                    {% if materia.pior_assunto %}
+                                    {{ materia.pior_assunto.assunto }} · {{ materia.pior_assunto.acertos }} de {{ materia.pior_assunto.exercicios }}
+                                    {% else %}<span class="text-body-secondary">—</span>{% endif %}
+                                </td>
+                                <td class="d-none d-md-table-cell">
+                                    {{ materia.data_prova | data_br }}
+                                    {% if materia.data_prova %}<span class="d-block small text-body-secondary">{{ materia.data_prova | dias_ate }}</span>{% endif %}
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="4" class="text-center py-4">
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="bi bi-trophy fs-2 text-success" aria-hidden="true"></i>
                                     <p class="fw-semibold mb-1">Tudo em dia!</p>
-                                    <p class="text-body-secondary mb-0">Nenhuma matéria precisa de revisão agora.</p>
+                                    <p class="text-body-secondary mb-0">Todas as matérias estão com 80% de acerto ou mais. Continue assim.</p>
                                 </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                {% include '_partials/legenda.html' %}
                 <p class="mt-3 mb-0"><a href="{{ url_for('minhas_materias') }}">Ver todas as matérias</a></p>
             </div>
         </div>

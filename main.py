@@ -23,6 +23,8 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from catalogo import areas_ordenadas, todas_as_materias
+
 load_dotenv()  # lê as variáveis do arquivo .env (veja .env.example)
 
 
@@ -165,6 +167,13 @@ def usuario_logado():
     return session.get('usuario')
 
 
+def iniciar_sessao(usuario):
+    """Guarda o usuário na sessão (só o necessário: nunca a senha)."""
+    session.clear()           # descarta sessão antiga (evita fixação de sessão)
+    session.permanent = True  # usa PERMANENT_SESSION_LIFETIME (1 dia)
+    session['usuario'] = {'id': usuario['id'], 'nome': usuario['nome'], 'email': usuario['email']}
+
+
 def login_obrigatorio(rota):
     """Decorador: se não houver usuário na sessão, manda para /entrar.
 
@@ -173,7 +182,7 @@ def login_obrigatorio(rota):
     @wraps(rota)
     def verificar(*args, **kwargs):
         if usuario_logado() is None:
-            flash('Entre na sua conta para continuar.', 'aviso')
+            flash('Entre na sua conta para ver essa página.', 'aviso')
             return redirect(url_for('entrar', proximo=request.path))
         return rota(*args, **kwargs)
     return verificar
@@ -198,7 +207,12 @@ def conferir_csrf():
 @app.context_processor
 def variaveis_dos_templates():
     """Variáveis disponíveis em todos os templates."""
-    return {'usuario': usuario_logado(), 'csrf_token': gerar_token_csrf}
+    usuario = usuario_logado()
+    tem_materias = False
+    if usuario:
+        tem_materias = get_db().execute('SELECT 1 FROM materias WHERE usuario_id = ? LIMIT 1',
+                                        (usuario['id'],)).fetchone() is not None
+    return {'usuario': usuario, 'tem_materias': tem_materias, 'csrf_token': gerar_token_csrf}
 
 
 @app.template_filter('data_br')
@@ -224,6 +238,21 @@ def formatar_horas(minutos):
     return f'{m} min'
 
 
+@app.template_filter('dias_ate')
+def dias_ate(valor):
+    """Texto amigável para a distância até uma data: 'hoje', 'amanhã', 'em 18 dias'."""
+    if not valor:
+        return ''
+    dias = (datetime.strptime(valor[:10], '%Y-%m-%d').date() - date.today()).days
+    if dias < 0:
+        return 'já passou'
+    if dias == 0:
+        return 'é hoje'
+    if dias == 1:
+        return 'é amanhã'
+    return f'faltam {dias} dias'
+
+
 def calcular_acerto(exercicios, acertos):
     if not exercicios:
         return 0
@@ -245,13 +274,41 @@ def buscar_materias(usuario_id):
         ORDER BY m.data_prova IS NULL, m.data_prova, m.nome
     ''', (usuario_id,)).fetchall()
 
+    # Assunto com o pior acerto de cada matéria (só estudos com exercícios)
+    piores = {}
+    for linha in get_db().execute('''
+        SELECT materia_id, assunto, exercicios, acertos
+        FROM estudos
+        WHERE usuario_id = ? AND exercicios > 0
+        ORDER BY CAST(acertos AS REAL) / exercicios, data DESC
+    ''', (usuario_id,)):
+        piores.setdefault(linha['materia_id'], dict(linha))  # o primeiro é o pior
+
     materias = []
     for linha in linhas:
         materia = dict(linha)
         materia['horas'] = round(materia['minutos'] / 60, 1)
         materia['acerto'] = calcular_acerto(materia['exercicios'], materia['acertos'])
+        materia['pior_assunto'] = piores.get(materia['id'])
+        materia['situacao'] = situacao(materia)
         materias.append(materia)
     return materias
+
+
+# Situação de cada matéria (regra do PRD, seção 4.7). A ordem define a prioridade no painel.
+SITUACOES = ['revisar', 'atencao', 'sem_exercicios', 'sem_estudos', 'em_dia']
+
+
+def situacao(materia):
+    if materia['total_estudos'] == 0:
+        return 'sem_estudos'     # nenhum estudo ainda
+    if materia['exercicios'] == 0:
+        return 'sem_exercicios'    # estudou (leitura, vídeo), mas sem exercícios para medir
+    if materia['acerto'] < 70:
+        return 'revisar'
+    if materia['acerto'] < 80:
+        return 'atencao'
+    return 'em_dia'
 
 
 def buscar_materia_do_usuario(materia_id):
@@ -301,7 +358,7 @@ def about():
 def cadastro():
     if usuario_logado():
         return redirect(url_for('painel'))
-    return render_template("cadastro.html", erro=None, valores={})
+    return render_template("cadastro.html", erro=None, campo=None, valores={})
 
 
 @app.post("/cadastro")
@@ -312,31 +369,37 @@ def cadastro_enviar():
     senha2 = request.form.get('senha2', '')
     valores = {'nome': nome, 'email': email}
 
-    # Validação no servidor (nunca confiar só no HTML)
-    erro = None
-    if not nome or not email or not senha:
-        erro = 'Preencha nome, e-mail e senha.'
+    # Validação no servidor (nunca confiar só no HTML).
+    # "campo" diz qual campo destacar em vermelho na tela.
+    erro, campo = None, None
+    if not nome:
+        erro, campo = 'Digite o seu nome.', 'nome'
+    elif not email:
+        erro, campo = 'Digite o seu e-mail.', 'email'
     elif '@' not in email or '.' not in email.split('@')[-1]:
-        erro = 'Digite um e-mail válido, como nome@email.com.'
+        erro, campo = 'Esse e-mail parece incompleto. Use o formato nome@email.com.', 'email'
     elif len(senha) < 6:
-        erro = 'A senha deve ter pelo menos 6 caracteres.'
+        erro, campo = 'A senha precisa ter pelo menos 6 caracteres.', 'senha'
     elif senha != senha2:
-        erro = 'As senhas não são iguais. Digite a mesma senha nos dois campos.'
+        erro, campo = 'As duas senhas estão diferentes. Digite a mesma senha nos dois campos.', 'senha2'
 
     if erro:
-        return render_template("cadastro.html", erro=erro, valores=valores), 400
+        return render_template("cadastro.html", erro=erro, campo=campo, valores=valores), 400
 
+    db = get_db()
     try:
-        get_db().execute(
+        cur = db.execute(
             'INSERT INTO usuarios (nome, email, senha_hash, criado_em) VALUES (?, ?, ?, ?)',
             (nome, email, generate_password_hash(senha), agora()))
-        get_db().commit()
+        db.commit()
     except sqlite3.IntegrityError:  # e-mail repetido (UNIQUE)
-        erro = 'Este e-mail já tem conta. Use outro e-mail ou entre na sua conta.'
-        return render_template("cadastro.html", erro=erro, valores=valores), 400
+        erro = 'Esse e-mail já tem uma conta. Entre com ele ou use outro e-mail.'
+        return render_template("cadastro.html", erro=erro, campo='email', valores=valores), 400
 
-    flash('Conta criada! Agora é só entrar com o seu e-mail e senha.', 'sucesso')
-    return redirect(url_for('entrar', email=email))
+    # Conta criada: já deixamos o aluno logado (não precisa digitar a senha de novo).
+    iniciar_sessao({'id': cur.lastrowid, 'nome': nome, 'email': email})
+    flash(f'Conta criada! Bem-vindo(a), {nome.split()[0]}. Comece cadastrando a sua primeira matéria.', 'sucesso')
+    return redirect(url_for('painel'))
 
 
 @app.get("/entrar")
@@ -362,15 +425,11 @@ def entrar_enviar():
 
     # Mensagem genérica: não contamos se o erro foi no e-mail ou na senha
     if usuario is None or not check_password_hash(usuario['senha_hash'], senha):
-        return render_template("entrar.html", erro='E-mail ou senha incorretos.',
+        return render_template("entrar.html", erro='E-mail ou senha incorretos. Confira e tente de novo.',
                                email=email, proximo=proximo), 401
 
-    # Login certo: guardamos o mínimo necessário na sessão
-    session.clear()
-    session.permanent = True  # usa PERMANENT_SESSION_LIFETIME (1 dia)
-    session['usuario'] = {'id': usuario['id'], 'nome': usuario['nome'], 'email': usuario['email']}
-
-    flash(f"Bem-vindo(a), {usuario['nome'].split()[0]}!", 'sucesso')
+    iniciar_sessao(usuario)
+    flash(f"Que bom te ver, {usuario['nome'].split()[0]}!", 'sucesso')
 
     # Só redireciona para caminhos internos (evita mandar o usuário para outro site)
     if proximo.startswith('/') and not proximo.startswith('//'):
@@ -378,10 +437,22 @@ def entrar_enviar():
     return redirect(url_for('painel'))
 
 
+@app.post("/demo")
+def entrar_demo():
+    """Botão "Ver um exemplo pronto" do Início: entra na conta de demonstração."""
+    usuario = get_db().execute('SELECT * FROM usuarios WHERE email = ?', (DEMO_EMAIL,)).fetchone()
+    if usuario is None:
+        abort(404)
+    iniciar_sessao(usuario)
+    flash('Você está na conta de demonstração. Fique à vontade para explorar; '
+          'para guardar os seus estudos, crie a sua conta.', 'aviso')
+    return redirect(url_for('painel'))
+
+
 @app.post("/sair")
 def sair():
     session.clear()  # apaga os dados da sessão; o navegador recebe um cookie vazio
-    flash('Você saiu da sua conta.', 'sucesso')
+    flash('Você saiu da sua conta. Até a próxima!', 'sucesso')
     return redirect(url_for('home'))
 
 
@@ -411,34 +482,50 @@ def minhas_materias():
     return render_template("materias.html", materias=buscar_materias(usuario_logado()['id']))
 
 
-def validar_materia():
-    nome = request.form.get('nome', '').strip()
+def validar_materia(materia_id=None):
+    """Lê e confere o formulário de matéria. Devolve (valores, erro, campo)."""
+    nome = ' '.join(request.form.get('nome', '').split())  # tira espaços repetidos
     professor = request.form.get('professor', '').strip()
     data_prova = request.form.get('data_prova', '').strip()
     valores = {'nome': nome, 'professor': professor, 'data_prova': data_prova}
 
-    erro = None
     if not nome:
-        erro = 'Digite o nome da matéria.'
-    elif len(nome) > 80:
-        erro = 'O nome da matéria pode ter no máximo 80 letras.'
-    elif data_prova and not data_valida(data_prova):
-        erro = 'A data da prova não é válida.'
-    return valores, erro
+        return valores, 'Escolha uma matéria da lista ou digite o nome dela.', 'nome'
+    if len(nome) > 80:
+        return valores, 'O nome da matéria pode ter no máximo 80 caracteres.', 'nome'
+    if data_prova and not data_valida(data_prova):
+        return valores, 'Essa data de prova não é válida. Use o calendário do campo.', 'data_prova'
+
+    # O mesmo aluno não pode ter duas matérias com o mesmo nome (sem diferenciar maiúsculas)
+    repetida = get_db().execute(
+        'SELECT id FROM materias WHERE usuario_id = ? AND lower(nome) = lower(?) AND id != ?',
+        (usuario_logado()['id'], nome, materia_id or 0)).fetchone()
+    if repetida:
+        return valores, f'Você já tem a matéria “{nome}” no seu plano.', 'nome'
+    return valores, None, None
+
+
+def render_form_materia(materia, valores, erro=None, campo=None, status=200):
+    """Mostra o formulário de matéria com o catálogo de sugestões."""
+    ja_tem = {m['nome'].casefold() for m in buscar_materias(usuario_logado()['id'])}
+    return render_template("materia_form.html", materia=materia, valores=valores, erro=erro,
+                           campo=campo, catalogo=todas_as_materias(), areas=areas_ordenadas(),
+                           ja_tem=ja_tem), status
 
 
 @app.get("/materias/nova")
 @login_obrigatorio
 def materia_nova():
-    return render_template("materia_form.html", materia=None, valores={}, erro=None)
+    # ?nome=... vem dos botões "Escolher por área" (funciona mesmo sem JavaScript)
+    return render_form_materia(None, {'nome': request.args.get('nome', '')})
 
 
 @app.post("/materias/nova")
 @login_obrigatorio
 def materia_nova_enviar():
-    valores, erro = validar_materia()
+    valores, erro, campo = validar_materia()
     if erro:
-        return render_template("materia_form.html", materia=None, valores=valores, erro=erro), 400
+        return render_form_materia(None, valores, erro, campo, 400)
 
     db = get_db()
     cur = db.execute(
@@ -446,7 +533,7 @@ def materia_nova_enviar():
         (usuario_logado()['id'], valores['nome'], valores['professor'],
          valores['data_prova'] or None, agora()))
     db.commit()
-    flash(f"Matéria “{valores['nome']}” cadastrada.", 'sucesso')
+    flash(f"“{valores['nome']}” entrou no seu plano. Agora registre o seu primeiro estudo dela.", 'sucesso')
     return redirect(url_for('materia', id=cur.lastrowid))
 
 
@@ -464,23 +551,23 @@ def materia(id):
 @login_obrigatorio
 def materia_editar(id):
     materia = buscar_materia_do_usuario(id)
-    return render_template("materia_form.html", materia=materia, valores=dict(materia), erro=None)
+    return render_form_materia(materia, dict(materia))
 
 
 @app.post("/materia/<int:id>/editar")
 @login_obrigatorio
 def materia_editar_enviar(id):
     materia = buscar_materia_do_usuario(id)
-    valores, erro = validar_materia()
+    valores, erro, campo = validar_materia(id)
     if erro:
-        return render_template("materia_form.html", materia=materia, valores=valores, erro=erro), 400
+        return render_form_materia(materia, valores, erro, campo, 400)
 
     db = get_db()
     db.execute('UPDATE materias SET nome = ?, professor = ?, data_prova = ? WHERE id = ? AND usuario_id = ?',
                (valores['nome'], valores['professor'], valores['data_prova'] or None,
                 id, usuario_logado()['id']))
     db.commit()
-    flash('Matéria atualizada.', 'sucesso')
+    flash('Alterações salvas.', 'sucesso')
     return redirect(url_for('materia', id=id))
 
 
@@ -491,7 +578,7 @@ def materia_excluir(id):
     db = get_db()
     db.execute('DELETE FROM materias WHERE id = ? AND usuario_id = ?', (id, usuario_logado()['id']))
     db.commit()
-    flash(f"Matéria “{materia['nome']}” excluída, junto com os estudos dela.", 'sucesso')
+    flash(f"“{materia['nome']}” foi excluída do seu plano, junto com os estudos dela.", 'sucesso')
     return redirect(url_for('minhas_materias'))
 
 
@@ -499,12 +586,82 @@ def materia_excluir(id):
 # 7. Estudos
 # ============================================================
 
+def ler_estudo(materias):
+    """Lê e confere o formulário de estudo. Devolve (valores, dados, erro, campo).
+
+    O tempo chega em dois campos (horas e minutos), porque as pessoas pensam
+    em "1 hora e meia", e é guardado no banco só em minutos.
+    """
+    valores = {
+        'materia': request.form.get('materia', ''),
+        'data': request.form.get('data', '').strip(),
+        'horas': request.form.get('horas', '').strip(),
+        'minutos': request.form.get('minutos', '').strip(),
+        'assunto': ' '.join(request.form.get('assunto', '').split()),
+        'exercicios': request.form.get('exercicios', '').strip(),
+        'acertos': request.form.get('acertos', '').strip(),
+        'observacoes': request.form.get('observacoes', '').strip(),
+    }
+    materia_id = ler_inteiro('materia')
+    horas = ler_inteiro('horas') if valores['horas'] else 0
+    minutos = ler_inteiro('minutos') if valores['minutos'] else 0
+    exercicios = ler_inteiro('exercicios') if valores['exercicios'] else 0
+    acertos = ler_inteiro('acertos') if valores['acertos'] else 0
+
+    def falha(erro, campo):
+        return valores, None, erro, campo
+
+    if materia_id not in [m['id'] for m in materias]:
+        return falha('Escolha a matéria que você estudou.', 'materia')
+    if not data_valida(valores['data']):
+        return falha('Informe o dia em que você estudou.', 'data')
+    if valores['data'] > date.today().isoformat():
+        return falha('A data do estudo não pode ser no futuro.', 'data')
+    if horas is None or not 0 <= horas <= 10:
+        return falha('As horas devem ser um número de 0 a 10.', 'horas')
+    if minutos is None or not 0 <= minutos <= 59:
+        return falha('Os minutos devem ser um número de 0 a 59.', 'minutos')
+    total = horas * 60 + minutos
+    if total < 1:
+        return falha('Diga quanto tempo você estudou (horas e/ou minutos).', 'horas')
+    if not valores['assunto']:
+        return falha('Escreva o assunto que você estudou. Ex.: Frações.', 'assunto')
+    if len(valores['assunto']) > 120:
+        return falha('O assunto pode ter no máximo 120 caracteres.', 'assunto')
+    if exercicios is None or not 0 <= exercicios <= 500:
+        return falha('O número de exercícios feitos deve ser de 0 a 500.', 'exercicios')
+    if acertos is None or acertos < 0:
+        return falha('O número de acertos deve ser 0 ou mais.', 'acertos')
+    if acertos > exercicios:
+        return falha(f'Você acertou {acertos}, mas fez só {exercicios} exercícios. '
+                     'O número de acertos não pode ser maior.', 'acertos')
+
+    dados = {'materia_id': materia_id, 'data': valores['data'], 'minutos': total,
+             'assunto': valores['assunto'], 'exercicios': exercicios, 'acertos': acertos,
+             'observacoes': valores['observacoes']}
+    return valores, dados, None, None
+
+
+def render_form_estudo(materias, valores, estudo=None, erro=None, campo=None, status=200):
+    hoje = date.today()
+    return render_template("registrar.html", materias=materias, valores=valores, estudo=estudo,
+                           erro=erro, campo=campo, hoje=hoje.isoformat(),
+                           ontem=(hoje - timedelta(days=1)).isoformat()), status
+
+
+def mensagem_estudo(dados, verbo):
+    texto = f"Estudo de {data_br(dados['data'])} {verbo}: {dados['assunto']}, {formatar_horas(dados['minutos'])}"
+    if dados['exercicios']:
+        texto += f", {dados['acertos']} de {dados['exercicios']} certos"
+    return texto + '.'
+
+
 @app.get("/registrar")
 @login_obrigatorio
 def registrar():
     materias = buscar_materias(usuario_logado()['id'])
     valores = {'materia': request.args.get('materia', ''), 'data': date.today().isoformat()}
-    return render_template("registrar.html", materias=materias, valores=valores, erro=None)
+    return render_form_estudo(materias, valores)
 
 
 @app.post("/registrar")
@@ -512,61 +669,67 @@ def registrar():
 def registrar_enviar():
     usuario_id = usuario_logado()['id']
     materias = buscar_materias(usuario_id)
-
-    valores = {
-        'materia': request.form.get('materia', ''),
-        'data': request.form.get('data', '').strip(),
-        'tempo': request.form.get('tempo', ''),
-        'assunto': request.form.get('assunto', '').strip(),
-        'exercicios': request.form.get('exercicios', ''),
-        'acertos': request.form.get('acertos', ''),
-        'observacoes': request.form.get('observacoes', '').strip(),
-    }
-    materia_id = ler_inteiro('materia')
-    tempo = ler_inteiro('tempo')
-    exercicios = ler_inteiro('exercicios')
-    acertos = ler_inteiro('acertos')
-
-    erro = None
-    if materia_id not in [m['id'] for m in materias]:
-        erro = 'Escolha uma das suas matérias.'
-    elif not data_valida(valores['data']):
-        erro = 'Informe a data do estudo.'
-    elif tempo is None or not 1 <= tempo <= 600:
-        erro = 'O tempo deve ser entre 1 e 600 minutos.'
-    elif not valores['assunto']:
-        erro = 'Escreva o assunto que você estudou.'
-    elif exercicios is None or not 0 <= exercicios <= 500:
-        erro = 'Exercícios feitos deve ser um número entre 0 e 500.'
-    elif acertos is None or acertos < 0:
-        erro = 'Exercícios certos deve ser um número a partir de 0.'
-    elif acertos > exercicios:
-        erro = 'Exercícios certos não pode ser maior que exercícios feitos.'
-
+    valores, dados, erro, campo = ler_estudo(materias)
     if erro:
-        return render_template("registrar.html", materias=materias, valores=valores, erro=erro), 400
+        return render_form_estudo(materias, valores, erro=erro, campo=campo, status=400)
 
     db = get_db()
     db.execute('''INSERT INTO estudos (materia_id, usuario_id, data, minutos, assunto,
                   exercicios, acertos, observacoes, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-               (materia_id, usuario_id, valores['data'], tempo, valores['assunto'],
-                exercicios, acertos, valores['observacoes'], agora()))
+               (dados['materia_id'], usuario_id, dados['data'], dados['minutos'], dados['assunto'],
+                dados['exercicios'], dados['acertos'], dados['observacoes'], agora()))
     db.commit()
-    flash(f"Estudo registrado: {valores['assunto']} ({acertos} de {exercicios} certos).", 'sucesso')
-    return redirect(url_for('materia', id=materia_id))
+    flash(mensagem_estudo(dados, 'registrado'), 'sucesso')
+    return redirect(url_for('materia', id=dados['materia_id']))
+
+
+def buscar_estudo_do_usuario(estudo_id):
+    estudo = get_db().execute('SELECT * FROM estudos WHERE id = ? AND usuario_id = ?',
+                              (estudo_id, usuario_logado()['id'])).fetchone()
+    if estudo is None:
+        abort(404)
+    return estudo
+
+
+@app.get("/estudo/<int:id>/editar")
+@login_obrigatorio
+def estudo_editar(id):
+    estudo = buscar_estudo_do_usuario(id)
+    horas, minutos = divmod(estudo['minutos'], 60)
+    valores = {'materia': estudo['materia_id'], 'data': estudo['data'],
+               'horas': horas, 'minutos': minutos, 'assunto': estudo['assunto'],
+               'exercicios': estudo['exercicios'], 'acertos': estudo['acertos'],
+               'observacoes': estudo['observacoes']}
+    return render_form_estudo(buscar_materias(usuario_logado()['id']), valores, estudo=estudo)
+
+
+@app.post("/estudo/<int:id>/editar")
+@login_obrigatorio
+def estudo_editar_enviar(id):
+    estudo = buscar_estudo_do_usuario(id)
+    materias = buscar_materias(usuario_logado()['id'])
+    valores, dados, erro, campo = ler_estudo(materias)
+    if erro:
+        return render_form_estudo(materias, valores, estudo=estudo, erro=erro, campo=campo, status=400)
+
+    db = get_db()
+    db.execute('''UPDATE estudos SET materia_id = ?, data = ?, minutos = ?, assunto = ?,
+                  exercicios = ?, acertos = ?, observacoes = ? WHERE id = ? AND usuario_id = ?''',
+               (dados['materia_id'], dados['data'], dados['minutos'], dados['assunto'],
+                dados['exercicios'], dados['acertos'], dados['observacoes'], id, usuario_logado()['id']))
+    db.commit()
+    flash(mensagem_estudo(dados, 'atualizado'), 'sucesso')
+    return redirect(url_for('materia', id=dados['materia_id']))
 
 
 @app.post("/estudo/<int:id>/excluir")
 @login_obrigatorio
 def estudo_excluir(id):
+    estudo = buscar_estudo_do_usuario(id)
     db = get_db()
-    estudo = db.execute('SELECT * FROM estudos WHERE id = ? AND usuario_id = ?',
-                        (id, usuario_logado()['id'])).fetchone()
-    if estudo is None:
-        abort(404)
     db.execute('DELETE FROM estudos WHERE id = ?', (id,))
     db.commit()
-    flash('Estudo excluído.', 'sucesso')
+    flash(f"Estudo “{estudo['assunto']}” excluído.", 'sucesso')
     return redirect(url_for('materia', id=estudo['materia_id']))
 
 
@@ -591,8 +754,15 @@ def painel():
         'minutos': minutos,
         'acerto': calcular_acerto(exercicios, acertos) if exercicios else None,
         'proxima': proxima,
+        'em_dia': sum(1 for m in materias if m['situacao'] == 'em_dia'),
     }
-    return render_template("painel.html", materias=materias, resumo=resumo)
+
+    # "O que revisar": tudo que não está em dia, do mais urgente para o menos urgente;
+    # dentro da mesma situação, a prova mais próxima vem primeiro.
+    revisar = sorted(
+        [m for m in materias if m['situacao'] != 'em_dia'],
+        key=lambda m: (SITUACOES.index(m['situacao']), m['data_prova'] or '9999'))
+    return render_template("painel.html", materias=materias, revisar=revisar, resumo=resumo)
 
 
 # ============================================================

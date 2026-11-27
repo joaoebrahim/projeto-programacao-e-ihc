@@ -18,29 +18,31 @@
                         <input type="hidden" name="proximo" value="{{ proximo }}">
                         <div class="mb-3">
                             <label for="email" class="form-label">E-mail</label>
-                            <input type="email" id="email" name="email" class="form-control" value="{{ email }}"
+                            <input type="email" id="email" name="email" class="form-control{% if erro %} is-invalid{% endif %}" value="{{ email }}"
                                 placeholder="seu@email.com" autocomplete="email" required
                                 {% if erro %}aria-invalid="true" aria-describedby="erro-form"{% endif %}
                                 {% if not email %}autofocus{% endif %}>
                         </div>
                         <div class="mb-4">
                             <label for="senha" class="form-label">Senha</label>
-                            <input type="password" id="senha" name="senha" class="form-control"
-                                autocomplete="current-password" required
-                                {% if erro %}aria-invalid="true" aria-describedby="erro-form"{% endif %}
-                                {% if email %}autofocus{% endif %}>
+                            <div class="campo-com-botao">
+                                <input type="password" id="senha" name="senha" class="form-control{% if erro %} is-invalid{% endif %}"
+                                    autocomplete="current-password" required
+                                    {% if erro %}aria-invalid="true" aria-describedby="erro-form"{% endif %}
+                                    {% if email %}autofocus{% endif %}>
+                                <button type="button" class="btn btn-outline-secondary" data-mostrar-senha="senha"
+                                    aria-controls="senha" aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i> Mostrar
+                                </button>
+                            </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Entrar</button>
                     </form>
 
                     <p class="text-center text-body-secondary mt-4 mb-0">
-                        Ainda não tem conta? <a href="{{ url_for('cadastro') }}">Criar conta</a>
+                        Ainda não tem conta? <a href="{{ url_for('cadastro') }}">Criar conta grátis</a>
                     </p>
                 </div>
-                <p class="small text-body-secondary text-center mt-3 mb-0">
-                    Quer só conhecer? Use a conta de demonstração:
-                    <strong>demo@studyplan.com</strong> e senha <strong>demo123</strong>.
-                </p>
             </div>
         </div>
     </div>

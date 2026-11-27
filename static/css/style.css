@@ -117,3 +117,149 @@ section[id] {
 #carregando {
     display: none;
 }
+
+/* ===== Refinamento visual (v3) ===== */
+
+/* Texto de apoio um pouco maior e confortável de ler */
+.texto-apoio {
+    font-size: 1.0625rem;
+    max-width: 640px;
+}
+
+/* Rótulo pequeno em caixa alta (ex.: "PASSO 1", números dos cartões) */
+.rotulo {
+    font-size: .8125rem;
+    font-weight: bold;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #495057;
+}
+
+/* Cartões de número do painel e do detalhe: faixa azul à esquerda */
+.card-numero {
+    border-left: 4px solid var(--sp-azul);
+}
+
+.card-numero .numero {
+    font-size: 1.75rem;
+    font-weight: bold;
+    line-height: 1.2;
+    margin-bottom: 0;
+}
+
+/* Barra de acerto (decorativa; o número em texto fica sempre ao lado) */
+.barra-acerto {
+    display: inline-block;
+    width: 72px;
+    height: 8px;
+    background-color: #dee2e6;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+.barra-acerto span {
+    display: block;
+    height: 100%;
+}
+
+.barra-revisar { background-color: #b02a37; }
+.barra-atencao { background-color: #997404; }
+.barra-em_dia  { background-color: #146c43; }
+
+/* Selos de situação com ícone */
+.badge {
+    font-size: .8125rem;
+    padding: .4em .6em;
+}
+
+/* Botões de sugestão do catálogo de matérias */
+.sugestao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .5rem .75rem;
+    margin: 0 .5rem .5rem 0;
+    border: 1px solid var(--sp-borda);
+    background-color: #ffffff;
+    color: #212529;
+    text-decoration: none;
+}
+
+.sugestao:hover {
+    border-color: var(--sp-azul);
+    color: var(--sp-azul);
+}
+
+.sugestao.ja-tem {
+    background-color: var(--sp-fundo);
+    color: #495057;
+    pointer-events: none;
+}
+
+/* Áreas do catálogo (details/summary) */
+.area-catalogo summary {
+    min-height: 44px;
+    padding: .625rem 0;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.area-catalogo + .area-catalogo {
+    border-top: 1px solid var(--sp-borda);
+}
+
+/* Campo com botão ao lado (mostrar senha) */
+.campo-com-botao {
+    display: flex;
+}
+
+.campo-com-botao .form-control {
+    flex: 1;
+}
+
+.campo-com-botao .btn {
+    border-left: 0;
+    white-space: nowrap;
+}
+
+/* Botões rápidos de data (Hoje / Ontem) */
+.atalhos-data .btn[aria-pressed="true"] {
+    background-color: var(--sp-azul);
+    border-color: var(--sp-azul);
+    color: #ffffff;
+}
+
+/* Tempo calculado ao vivo embaixo de horas + minutos */
+#tempo-total {
+    font-weight: bold;
+}
+
+/* Campo com erro: borda vermelha mais grossa */
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-width: 2px;
+}
+
+/* Zona de perigo (excluir matéria) */
+.zona-perigo {
+    border: 1px solid #f1aeb5;
+    background-color: #ffffff;
+}
+
+/* Botão do formulário inline sem margem extra */
+form.d-inline {
+    display: inline;
+}
+
+/* Quem prefere menos movimento não vê transições */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Botões Hoje/Ontem trocam de cor na hora (sem animação) */
+.atalhos-data .btn {
+    transition: none;
+}
