@@ -1,0 +1,195 @@
+# Análise geral das funcionalidades e refinamento (versão 3)
+
+**Data:** 27/11/2026 · **Autor:** João Ebrahim
+**Base da análise:** revisão de todas as telas e rotas do sistema, avaliação heurística (`docs/ihc/08-avaliacao-heuristica.md`) e pesquisa do fluxo com 3 grupos (`docs/ihc/09-pesquisa-teste-de-fluxo.md`).
+
+Este documento registra, funcionalidade por funcionalidade, **como estava**, **o problema encontrado**, **o que mudou** e **o que ainda fica para depois**. Também resume o refinamento de design e de textos (copy).
+
+---
+
+## 1. Resumo do que mudou
+
+| Área | Principais mudanças |
+|------|---------------------|
+| **Catálogo de matérias (novo)** | O aluno escolhe entre **153 matérias** em 9 áreas (Exatas e Tecnologia, Engenharias, Saúde, Negócios e Gestão, Direito, Humanas e Educação, Ensino Médio e ENEM, Concursos, Idiomas) ou digita **qualquer outro nome**. Tem busca com sugestões enquanto digita e escolha por área. Matéria repetida é bloqueada. |
+| **Conta** | Entra automaticamente depois de criar a conta; botão "Mostrar" senha; aviso na hora se as senhas estão diferentes; campo com erro destacado; botão "Ver um exemplo pronto" no Início (a frase da conta demo saiu da tela Entrar). |
+| **Registrar estudo** | Tempo em **horas + minutos** com total por extenso; botões **Hoje / Ontem**; data futura bloqueada; perguntas mais claras ("Quantos você fez?", "Quantos você acertou?"); botão **Limpar** removido; aviso de sucesso mostra a data. |
+| **Editar estudo (novo)** | Cada estudo do histórico tem **Editar** (requisito EST-07). |
+| **Situação** | Duas situações novas: **Sem exercícios** (estudou, mas sem exercícios) e **Sem estudos** (no lugar de "Sem registros"). Selos com ícone. |
+| **Painel** | "O que revisar" ordenado por urgência, com **pior assunto**, **dias até a prova** e **legenda** das situações; cartões com "faltam X dias" e "X de Y matérias em dia". |
+| **Detalhe da matéria** | Dica "Por onde começar" com o pior assunto; **Excluir matéria** saiu do detalhe e foi para a tela de edição. |
+| **Menu** | "Registrar estudo" só aparece quando o aluno já tem matéria. |
+| **Design** | Cartões de número com faixa azul, rótulos em caixa alta, barras de acerto coloridas, selos com ícone, zona de perigo, botões de sugestão com 44 px de altura. Mantida a identidade: cantos retos, Arial, bordas. |
+| **Copy** | Textos reescritos em todas as telas, mais diretos e orientados à próxima ação (detalhes na seção 4). |
+
+---
+
+## 2. Análise por funcionalidade
+
+Legenda: ✅ resolvido nesta versão · 🔜 fica para depois.
+
+### 2.1 Início e Sobre (páginas públicas)
+
+| Antes | Problema | Mudança | Status |
+|-------|----------|---------|--------|
+| Título "StudyPlan: organize os seus estudos". | Diz o que o site é, não o que o aluno ganha. | Título "Saiba o que revisar antes da prova" e texto focado no resultado. | ✅ |
+| Só botão "Criar conta". | Quem quer só conhecer não tinha caminho, e a conta demo ficava escondida na tela Entrar. | Botão **Ver um exemplo pronto**, que entra na conta demo com um clique e mostra um aviso amarelo explicando. | ✅ |
+| "Como funciona" genérico. | Não mencionava o catálogo nem o "pior assunto". | Passos reescritos com o que o sistema realmente faz. | ✅ |
+| — | Não dizia para quem é o site. | Seção **Para quem é** (universitários, quem trabalha e estuda, concursos e ENEM), alinhada aos 3 grupos da pesquisa. | ✅ |
+| Sobre sem citar acessibilidade concreta nem a pesquisa. | — | Cita WCAG 2.1 AA e a pesquisa de usabilidade em `docs/ihc`. | ✅ |
+
+### 2.2 Criar conta
+
+| Antes | Problema (evidência) | Mudança | Status |
+|-------|----------------------|---------|--------|
+| Depois de criar, ia para Entrar e pedia a senha de novo. | 4/9 participantes estranharam; 1 entrou na conta demo por engano (pesquisa, melhoria #4). | Cria a sessão na hora e vai direto ao Painel: "Conta criada! Bem-vindo(a)…". | ✅ |
+| Senha sempre escondida. | Confirmação falhou várias vezes no G3 (P7, P9). | Botão **Mostrar / Esconder** (com `aria-pressed`) nos campos de senha. | ✅ |
+| Erro "senhas diferentes" só depois de enviar. | Mesma evidência. | Aviso ao vivo embaixo de "Repita a senha" ("As senhas são iguais" / "ainda estão diferentes"), com `aria-live`. | ✅ |
+| Erro só no topo do formulário. | Em tela pequena passava despercebido (heurística A5). | O campo com erro fica com **borda vermelha**, `aria-invalid`, ligado ao erro por `aria-describedby` e recebe o foco. | ✅ |
+| As senhas são apagadas depois de um erro. | Irritou P3 e P7. | Mantido de propósito: por segurança, a senha nunca volta do servidor para a página. O aviso ao vivo reduz o erro antes de enviar. | ✅ (decisão) |
+| — | Não existe "esqueci minha senha". | Precisa de envio de e-mail; fora do escopo (PRD seção 7). | 🔜 |
+
+### 2.3 Entrar e Sair
+
+| Antes | Problema | Mudança | Status |
+|-------|----------|---------|--------|
+| Frase "Use a conta de demonstração: demo@… / demo123" embaixo do cartão. | Lida como instrução (P7 entrou na demo). | Frase removida; a demo agora é o botão "Ver um exemplo pronto" no Início. | ✅ |
+| Erro "E-mail ou senha incorretos." | Não dizia o que fazer. | "E-mail ou senha incorretos. Confira e tente de novo." e os campos destacados. | ✅ |
+| Senha sem "mostrar". | — | Botão **Mostrar**. | ✅ |
+| "Sair" dentro do menu ☰ no celular. | P2 levou 20 s para achar. | Mantido no menu (padrão da web); o Perfil também tem o botão Sair. | 🔜 avaliar no reteste |
+
+### 2.4 Matérias — o catálogo (pedido principal)
+
+| Antes | Problema | Mudança | Status |
+|-------|----------|---------|--------|
+| Campo de texto livre "Nome da matéria". | O aluno precisava digitar tudo e podia escrever errado ou cadastrar a mesma matéria duas vezes. | **Catálogo com 153 matérias** (`catalogo.py`) em 9 áreas. O campo tem **sugestões enquanto digita** (`<datalist>`). | ✅ |
+| — | Nem toda matéria existe em uma lista. | O texto deixa claro: "Não achou? Escreva o nome do jeito que quiser." Qualquer nome é aceito. | ✅ |
+| — | Escolher por área é mais fácil para quem não sabe o nome exato. | Seção **Ou escolha por área**, com uma área aberta por vez (`<details>`). Cada matéria é um link que preenche o campo; funciona mesmo sem JavaScript. | ✅ |
+| — | Matéria repetida. | Bloqueada sem diferenciar maiúsculas nem espaços: "Você já tem a matéria “Matemática” no seu plano." No catálogo, as que já estão no plano aparecem marcadas com ✓. | ✅ |
+| "Excluir matéria" no fim do detalhe, sempre visível. | Dava medo (P8). | Movido para uma **zona de perigo** na tela **Editar matéria**. | ✅ |
+| Campos opcionais sem indicação. | — | "(opcional)" escrito ao lado de Professor(a) e Data da prova. | ✅ |
+| Prova sem horário. | P4 procurou. | Fica anotado no PRD como evolução. | 🔜 |
+
+### 2.5 Registrar e editar estudo
+
+| Antes | Problema (evidência) | Mudança | Status |
+|-------|----------------------|---------|--------|
+| "Tempo (minutos)". | Maior atrito da pesquisa: 4/9 com dificuldade, 1 abandono, 1 erro salvo (130 min) — melhoria #1. | Dois campos, **Horas** e **Minutos**, com o total escrito por extenso ("Total: 1 hora e 30 minutos.") ao vivo. O servidor junta tudo em minutos. | ✅ |
+| Data já preenchida com hoje, sem destaque. | 2 erros silenciosos (P1, P7) — melhoria #2. | Botões **Hoje / Ontem**, dica "Confira a data", e o aviso de sucesso mostra a data: "Estudo de 26/11/2026 registrado: Frações, 1 h 30 min, 6 de 10 certos." | ✅ |
+| Data no futuro era aceita. | Erro de digitação possível. | Bloqueada no navegador (`max`) e no servidor. | ✅ |
+| Botão **Limpar** ao lado de Registrar. | P5 apagou tudo sem querer — melhoria #6. | Removido. No lugar, **Cancelar** volta para a matéria sem apagar nada. | ✅ |
+| "Exercícios feitos" / "Exercícios certos". | P9: "Certos é os que eu acertei ou os que o professor passou?" | "Quantos você fez?" / "Quantos você acertou?", agrupados em "Exercícios (se não fez, deixe 0)", já começando em 0. | ✅ |
+| Formulário longo, sem divisão. | Cansativo no celular. | Dividido em 2 blocos com `fieldset`/`legend`: "O que você estudou" e "Exercícios". | ✅ |
+| Não dava para editar um estudo. | P6 e P7 — melhoria #3 / EST-07. | Botão **Editar** em cada linha do histórico, reaproveitando o mesmo formulário. | ✅ |
+| Mensagem de erro de acertos genérica. | — | "Você acertou 11, mas fez só 10 exercícios. O número de acertos não pode ser maior." | ✅ |
+
+### 2.6 Situação das matérias
+
+| Antes | Problema | Mudança | Status |
+|-------|----------|---------|--------|
+| Estudo sem exercícios deixava a matéria como "Sem registros". | P2 registrou 1 h de leitura e viu "Sem registros" — melhoria #7. | Nova situação **Sem exercícios** ("você estudou, mas ainda não dá para medir o acerto"). "Sem registros" virou **Sem estudos** e só aparece quando não há nenhum estudo. | ✅ |
+| Regra das cores só na página Matérias. | P1, P6, P8, P9 não entenderam a regra — melhoria #8. | Legenda **"O que significa cada situação?"** no Painel e em Matérias, explicando com a ação esperada ("Estude essa matéria de novo, começando pelo pior assunto."). | ✅ |
+| Selo só com texto e cor. | — | Selo com **ícone + palavra + cor** (a cor nunca é a única informação). | ✅ |
+
+### 2.7 Painel
+
+| Antes | Problema | Mudança | Status |
+|-------|----------|---------|--------|
+| "O que revisar" na ordem das provas. | Não mostrava o que é mais urgente. | Ordem: Revisar → Atenção → Sem exercícios → Sem estudos; empate decidido pela prova mais próxima. | ✅ |
+| Mostrava a matéria, não o assunto. | P4: "revisar o quê?" — melhoria #9. | Coluna **Pior assunto** ("Variância · 8 de 14"). | ✅ |
+| "Acerto geral". | P1 e P8 confundiram. | "Acerto em todas as matérias" + "2 de 5 matéria(s) em dia". | ✅ |
+| Próxima prova só com a data. | — | "faltam 10 dias" / "é amanhã" / "é hoje". | ✅ |
+| Painel vazio: "Vamos começar?". | Funcionou bem na pesquisa (8/9). | Mantido, com texto mais direto: "Comece em 3 passos". | ✅ |
+
+### 2.8 Menu, perfil e erros
+
+| Antes | Problema | Mudança | Status |
+|-------|----------|---------|--------|
+| "Registrar estudo" no menu mesmo sem matéria. | P5 caiu na tela de aviso. | Item só aparece quando o aluno tem pelo menos 1 matéria. | ✅ |
+| Botão do perfil só com o nome. | Leitor de tela não sabia para onde ia. | Texto escondido "(meu perfil)" para leitor de tela. | ✅ |
+| Rodapé sem links. | — | Links para Sobre e para o código no GitHub. | ✅ |
+| — | Editar dados da conta e excluir a conta. | Fora do escopo desta versão. | 🔜 |
+
+### 2.9 Segurança (revisada, sem regressões)
+
+Tudo o que já existia continua: senha com hash, sessão em cookie `HttpOnly` + `SameSite=Lax`, token CSRF em **todos** os formulários novos (incluindo "Ver um exemplo pronto" e "Editar estudo"), autorização por dono (editar estudo de outro aluno dá 404) e SQL com parâmetros. O texto dos botões de excluir continua indo por `data-confirmar` (nunca dentro de JavaScript), então um assunto com aspas não injeta código.
+
+---
+
+## 3. Refinamento de design
+
+A identidade visual escolhida antes (cantos retos, fonte Arial, caixas com borda, azul `#0a58ca`) foi **mantida**. O refinamento foi de hierarquia e clareza:
+
+| Elemento | Antes | Depois |
+|----------|-------|--------|
+| Cartões de número | Caixa simples com texto pequeno em cima. | Faixa azul de 4 px à esquerda, rótulo em caixa alta, número de 28 px e uma linha de contexto ("faltam 10 dias"). |
+| Acerto nas tabelas | Só o número. | Número + **barra colorida** (vermelha, amarela ou verde), marcada como decorativa (`aria-hidden`). |
+| Selos | Texto colorido. | Ícone + texto + cor, com tamanho levemente maior. |
+| Catálogo | — | Botões de sugestão com borda, 44 px de altura (área de toque), que ficam azuis ao passar o mouse; as matérias que já estão no plano aparecem em cinza com ✓. |
+| Formulários | Uma coluna corrida. | Blocos com título (`legend`), "(opcional)" em cinza, campo com erro com borda vermelha de 2 px. |
+| Ações perigosas | Caixa "Excluir" no meio do detalhe. | **Zona de perigo** com borda vermelha clara, só na tela de edição. |
+| Avisos (flash) | Ícone e texto. | Ícone preenchido alinhado ao texto, com mais respiro. |
+| Movimento | — | `prefers-reduced-motion` desliga as animações para quem prefere. |
+
+O contraste continua dentro da WCAG 2.1 AA: azul no branco 6,4:1, azul no fundo cinza 5,8:1, e os textos dos selos usam as cores "emphasis" do Bootstrap sobre fundo "subtle".
+
+---
+
+## 4. Refinamento de textos (copy)
+
+Princípios usados: **frases curtas**, **falar com o aluno (você)**, **dizer a próxima ação** e **erro que explica como corrigir**.
+
+| Onde | Antes | Depois |
+|------|-------|--------|
+| Título do Início | StudyPlan: organize os seus estudos | Saiba o que revisar antes da prova |
+| Botão principal | Criar conta grátis | Criar minha conta grátis |
+| Criar conta (título) | Criar conta | Crie a sua conta |
+| Botão do cadastro | Criar conta | Criar conta e começar |
+| Senha | Senha / Confirmar senha | Crie uma senha / Repita a senha |
+| Conta criada | Conta criada! Agora é só entrar com o seu e-mail e senha. | Conta criada! Bem-vindo(a), Ana. Comece cadastrando a sua primeira matéria. |
+| Login | Bem-vindo(a), Ana! | Que bom te ver, Ana! |
+| Erro de login | E-mail ou senha incorretos. | E-mail ou senha incorretos. Confira e tente de novo. |
+| E-mail inválido | Digite um e-mail válido, como nome@email.com. | Esse e-mail parece incompleto. Use o formato nome@email.com. |
+| Nova matéria (título) | Nova matéria | Adicionar matéria ao plano |
+| Botão | Cadastrar matéria | Adicionar ao meu plano |
+| Matéria criada | Matéria “X” cadastrada. | “X” entrou no seu plano. Agora registre o seu primeiro estudo dela. |
+| Campo tempo | Tempo (minutos) | Por quanto tempo? · Horas · Minutos |
+| Campo data | Data | Quando você estudou? |
+| Exercícios | Exercícios feitos / Exercícios certos | Quantos você fez? / Quantos você acertou? |
+| Estudo salvo | Estudo registrado: Frações (6 de 10 certos). | Estudo de 26/11/2026 registrado: Frações, 1 h 30 min, 6 de 10 certos. |
+| Cartão do painel | Acerto geral | Acerto em todas as matérias |
+| Selo | Sem registros | Sem estudos / Sem exercícios |
+| Tudo em dia | Nenhuma matéria precisa de revisão agora. | Todas as matérias estão com 80% de acerto ou mais. Continue assim. |
+| Página protegida | Entre na sua conta para continuar. | Entre na sua conta para ver essa página. |
+| Sair | Você saiu da sua conta. | Você saiu da sua conta. Até a próxima! |
+
+---
+
+## 5. Status das melhorias da pesquisa (doc 09, seção 5.3)
+
+| # | Melhoria | Status |
+|---|----------|--------|
+| 1 | Tempo em horas + minutos | ✅ |
+| 2 | Atalhos Hoje / Ontem e data no aviso | ✅ |
+| 3 | Editar estudo (EST-07) | ✅ |
+| 4 | Entrar direto após o cadastro e tirar a demo da tela Entrar | ✅ |
+| 5 | Mostrar senha, aviso ao vivo e erro no campo | ✅ |
+| 6 | Remover o botão Limpar | ✅ |
+| 7 | Situação "Sem exercícios" | ✅ |
+| 8 | Legenda no painel e "Acerto em todas as matérias" | ✅ (o rótulo "Revisar" foi mantido, curto, e a legenda explica: "Estude essa matéria de novo") |
+| 9 | Pior assunto no painel | ✅ |
+| 10 | Formulário em blocos e rótulos em forma de pergunta | ✅ |
+| 11 | Excluir matéria na tela de edição | ✅ |
+| 12 | Atalho para Sair no celular | 🔜 avaliar no reteste |
+| 13 | Esconder "Registrar estudo" sem matéria | ✅ |
+| 14 | Horário da prova | 🔜 |
+
+**12 de 14 melhorias implementadas.** O próximo passo é repetir o teste com pessoas reais (kit `docs/ihc/02` a `07`) e comparar com os números da pesquisa.
+
+---
+
+## 6. Como foi verificado
+
+- **Teste automático com o cliente de testes do Flask (40 verificações)**, cobrindo: cadastro que já entra, senha destacada, catálogo e pré-preenchimento, matéria repetida, matéria fora do catálogo, menu condicional, horas/minutos, data futura, acertos maior que feitos, aviso com data, situação Sem exercícios, ordem do painel, pior assunto, editar estudo, autorização (404 para dados de outro aluno), excluir na tela de edição, botão demo e login errado.
+- **Teste no navegador (Chromium)**: mostrar senha, aviso ao vivo das senhas, clique numa sugestão do catálogo, botões Hoje/Ontem, total do tempo por extenso e estado "Salvando...", sem erros de JavaScript no console.
+- **Conferência visual** no notebook (1280 px) e no celular (390 px).

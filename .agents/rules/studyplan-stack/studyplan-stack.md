@@ -9,6 +9,7 @@ alwaysApply: true
 - **Escopo do produto:** requisitos, prioridades e status estão em `docs/prd/` (autenticação, perfil, matérias, estudos, painel).
 - **Autenticação:** `session` do Flask (cookie assinado). Explicação em `docs/autenticacao-sessions-cookies.md`.
 - **Idioma da interface:** tudo que o usuário vê em **português do Brasil**, frases curtas e diretas.
+- **Catálogo:** sugestões de matérias em `catalogo.py` (dicionário área → lista). Para incluir uma matéria, acrescente o nome na área certa; o aluno também pode digitar qualquer nome.
 - **Dados:** tabelas `usuarios` (e-mail `UNIQUE`), `materias` e `estudos`, criadas por `init_db()` em `main.py`. Banco em `DATABASE` (padrão `studyplan.db`), `SECRET_KEY` no `.env` (ver `.env.example`).
 - **Estático:** CSS em `static/css/style.css`, JS em `static/js/script.js`, imagens em `static/img/`. Não colocar estilos grandes inline nos templates.
 - **IHC:** documentação de usabilidade em `docs/ihc/`. Mudança de interface que afete o fluxo testado deve ser anotada lá.

@@ -509,3 +509,26 @@ A proposta de valor foi bem recebida nos 3 grupos ("ver a nota de cada matéria"
 - Os participantes são **personas sintéticas**. Os comportamentos foram derivados do perfil e das regras reais da interface, mas não substituem a observação de pessoas reais. Reações emocionais, tempos e notas são estimativas para priorizar o trabalho.
 - São 3 pessoas por grupo e uma única sessão por pessoa: a pesquisa não mede o uso ao longo do semestre.
 - A tarefa dizia "ontem" e "uma hora e meia" de propósito, para estressar a data e o tempo. Em uso real, a frequência desses erros pode ser outra.
+
+---
+
+## Anexo — Status das melhorias após a pesquisa
+
+Depois desta pesquisa, a versão 3 do StudyPlan implementou **12 das 14 melhorias** da seção 5.3 (todas as de gravidade 3 e 4). O detalhamento do antes e depois de cada tela está em `docs/analise-funcionalidades.md`.
+
+| # | Melhoria | Status |
+|---|----------|--------|
+| 1 | Tempo em horas + minutos com total por extenso | Feita |
+| 2 | Botões Hoje / Ontem e data no aviso de sucesso | Feita |
+| 3 | Editar estudo (EST-07) | Feita |
+| 4 | Entrar direto após criar a conta; demo como botão no Início | Feita |
+| 5 | Mostrar senha, aviso ao vivo e campo com erro destacado | Feita |
+| 6 | Botão Limpar removido (Cancelar no lugar) | Feita |
+| 7 | Situação "Sem exercícios" | Feita |
+| 8 | Legenda das situações no painel; "Acerto em todas as matérias" | Feita (rótulo "Revisar" mantido, explicado na legenda) |
+| 9 | Pior assunto no painel e no detalhe | Feita |
+| 10 | Formulário em blocos e perguntas "Quantos você fez/acertou?" | Feita |
+| 11 | Excluir matéria movido para a tela de edição | Feita |
+| 12 | Atalho para Sair no celular | Pendente (avaliar no reteste) |
+| 13 | "Registrar estudo" escondido no menu sem matéria | Feita |
+| 14 | Horário da prova | Pendente (anotado no PRD) |

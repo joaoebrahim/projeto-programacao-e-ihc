@@ -63,6 +63,8 @@ session.permanent = True        # usa a validade de 1 dia
 session['usuario'] = {'id': usuario['id'], 'nome': usuario['nome'], 'email': usuario['email']}
 ```
 
+**Depois do cadastro** o aluno já fica logado: `cadastro_enviar` chama a mesma função `iniciar_sessao()` usada no login, que faz `session.clear()`, `session.permanent = True` e grava o usuário. O botão **Ver um exemplo pronto** do Início (`POST /demo`) também usa essa função para entrar na conta de demonstração.
+
 **Proteger páginas** (decorador `login_obrigatorio`, equivalente ao `requireAuth` do exemplo em Express):
 
 ```python

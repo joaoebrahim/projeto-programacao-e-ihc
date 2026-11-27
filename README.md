@@ -6,6 +6,9 @@ O StudyPlan é um site open source para alunos se organizarem. O aluno cria a co
 matérias com a data da prova, registra cada sessão de estudo (tempo, exercícios feitos e acertos)
 e vê no painel o que precisa revisar antes das provas.
 
+As matérias vêm de um catálogo com 153 opções (de Cálculo a Direito Civil, de Anatomia a Redação),
+mas o aluno pode adicionar qualquer outra digitando o nome.
+
 ## Tecnologias
 
 - **Backend:** Python + Flask 3 (rotas, sessão, validação)
@@ -38,10 +41,10 @@ Para começar do zero, pare o servidor e apague o arquivo `studyplan.db`.
 
 | Área | O que faz |
 |---|---|
-| Conta | Criar conta, entrar, sair e ver o perfil |
-| Matérias | Listar, cadastrar, editar e excluir (com confirmação) |
-| Estudos | Registrar e excluir estudos de cada matéria |
-| Painel | Tempo total, acerto geral, próxima prova e tabela "O que revisar" |
+| Conta | Criar conta (já entra direto), entrar, sair, ver o perfil e ver um exemplo pronto |
+| Matérias | Catálogo com 153 matérias em 9 áreas ou qualquer nome; listar, editar e excluir |
+| Estudos | Registrar (horas + minutos, atalhos Hoje/Ontem), editar e excluir |
+| Painel | Próxima prova com dias restantes, acerto, tempo e "O que revisar" com o pior assunto |
 | Segurança | Cada aluno só vê os próprios dados; páginas internas exigem login |
 
 ## Páginas
@@ -56,10 +59,12 @@ Para começar do zero, pare o servidor e apague o arquivo `studyplan.db`.
 | Meu perfil | `/perfil` | Sim |
 | Painel | `/painel` | Sim |
 | Minhas matérias | `/materias` | Sim |
-| Nova matéria | `/materias/nova` | Sim |
+| Adicionar matéria (catálogo) | `/materias/nova` | Sim |
 | Detalhe da matéria | `/materia/<id>` | Sim |
 | Editar matéria | `/materia/<id>/editar` | Sim |
 | Registrar estudo | `/registrar` | Sim |
+| Editar estudo | `/estudo/<id>/editar` | Sim |
+| Ver um exemplo pronto | `/demo` (POST) | Não |
 
 ## Documentação
 
@@ -67,6 +72,7 @@ Para começar do zero, pare o servidor e apague o arquivo `studyplan.db`.
 |---|---|
 | [`docs/prd/`](docs/prd/studyplan-prd-2026-11-27.md) | PRD: requisitos do produto, regras de negócio e status |
 | [`docs/autenticacao-sessions-cookies.md`](docs/autenticacao-sessions-cookies.md) | Como funciona o login com sessions + cookie |
+| [`docs/analise-funcionalidades.md`](docs/analise-funcionalidades.md) | Análise de todas as funcionalidades e o refinamento de design e textos |
 | [`docs/ihc/`](docs/ihc/README.md) | Teste de usabilidade (fluxo, roteiro, SUS, resultados) e avaliação heurística |
 | [`AGENTS.md`](AGENTS.md) | Instruções para o agente de IA que ajuda no desenvolvimento |
 | [`.agents/skills/`](.agents/skills) | Skills usadas no desenvolvimento com IA |
@@ -76,8 +82,9 @@ Para começar do zero, pare o servidor e apague o arquivo `studyplan.db`.
 
 ```
 main.py                     configuração, banco SQLite, sessão e rotas
+catalogo.py                 catálogo de matérias por área (sugestões do formulário)
 templates/base.html         estrutura comum a todas as páginas
-templates/_partials/        menu, rodapé, avisos (flash), erro de formulário e selo de situação
+templates/_partials/        menu, rodapé, avisos, erro de formulário, selo, legenda e barra de acerto
 templates/home.html         página inicial
 templates/about.html        página Sobre
 templates/cadastro.html     criar conta
@@ -86,11 +93,11 @@ templates/perfil.html       dados da conta e botão Sair
 templates/painel.html       resumo dos estudos e o que revisar
 templates/materias.html     tabela com as matérias e o aproveitamento
 templates/materia.html      detalhe da matéria com o histórico de estudos
-templates/materia_form.html cadastrar e editar matéria
-templates/registrar.html    formulário para registrar um estudo
+templates/materia_form.html adicionar (com catálogo) e editar matéria
+templates/registrar.html    registrar e editar um estudo
 templates/erro.html         páginas de erro (404 e 400)
 static/css/style.css        cores e estilos próprios
-static/js/script.js         confirmação de exclusão, "Salvando..." e conferência de acertos
+static/js/script.js         confirmação, mostrar senha, Hoje/Ontem, total do tempo e "Salvando..."
 static/img/logo.svg         logo do StudyPlan
 docs/                       PRD, autenticação e IHC
 .agents/                    skills e rules dos agentes de IA

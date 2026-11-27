@@ -1,6 +1,6 @@
 # Documento de Requisitos de Produto (PRD) — StudyPlan
 
-**Versão:** 2.0
+**Versão:** 3.0 (refinamento após a pesquisa de usabilidade — ver `docs/analise-funcionalidades.md`)
 **Data:** 27 de novembro de 2026
 **Arquivo:** `docs/prd/studyplan-prd-2026-11-27.md`
 **Autor:** João Ebrahim
@@ -10,7 +10,7 @@
 
 ## 1. Visão do produto
 
-O StudyPlan é um site open source em que o aluno **cria uma conta**, **cadastra as matérias do semestre** com a data da prova e **registra cada sessão de estudo** (tempo, assunto, exercícios feitos e exercícios certos). Com esses dados o site mostra o **aproveitamento por matéria** e um **painel com o que revisar** antes das provas.
+O StudyPlan é um site open source em que o aluno **cria uma conta**, **monta o seu plano escolhendo matérias de um catálogo (ou digitando qualquer outra)** com a data da prova e **registra cada sessão de estudo** (tempo, assunto, exercícios feitos e exercícios certos). Com esses dados o site mostra o **aproveitamento por matéria** e um **painel com o que revisar** antes das provas.
 
 O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates no servidor, sessões/autenticação e CRUD com persistência. O foco de IHC é um fluxo curto, mensagens claras e acessibilidade (WCAG 2.1 AA).
 
@@ -46,10 +46,11 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 | REG-02 | Validações no servidor: campos obrigatórios, e-mail em formato aceitável, senha com no mínimo 6 caracteres, senhas iguais. | Alta | Feito |
 | REG-03 | Senha guardada apenas como hash (`generate_password_hash` do Werkzeug), nunca em texto puro. | Alta | Feito |
 | REG-04 | E-mail único (`UNIQUE` no banco); conflito mostra mensagem clara. | Alta | Feito |
-| REG-05 | Sucesso redireciona para Entrar com o e-mail já preenchido e aviso de conta criada. | Média | Feito |
+| REG-05 | Sucesso já cria a sessão e leva ao Painel (não pede a senha de novo). | Alta | Feito (v3) |
 | REG-06 | Campos preenchidos são mantidos quando há erro (o usuário não digita tudo de novo). | Média | Feito |
+| REG-07 | Botão "Mostrar" senha, aviso ao vivo quando as senhas estão diferentes e campo com erro destacado. | Média | Feito (v3) |
 
-**Critério de aceitação:** um novo aluno cria a conta uma única vez por e-mail; tentar de novo com o mesmo e-mail mostra "Este e-mail já tem conta".
+**Critério de aceitação:** um novo aluno cria a conta uma única vez por e-mail; tentar de novo com o mesmo e-mail mostra "Esse e-mail já tem uma conta".
 
 ### 4.2 Entrar e Sair (autenticação)
 
@@ -62,6 +63,7 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 | AUTH-05 | Botão "Sair" (POST `/sair`) limpa a sessão e volta ao Início. | Média | Feito |
 | AUTH-06 | Páginas públicas (Início, Sobre, Entrar, Criar conta) abrem sem login. | Alta | Feito |
 | AUTH-07 | Formulários POST protegidos com token CSRF guardado na sessão. | Média | Feito |
+| AUTH-08 | Botão "Ver um exemplo pronto" no Início entra na conta de demonstração (a tela Entrar não cita mais a conta demo). | Média | Feito (v3) |
 
 **Critério de aceitação:** o aluno entra uma vez e continua logado entre as páginas até clicar em Sair ou a sessão expirar. Detalhes em `docs/autenticacao-sessions-cookies.md`.
 
@@ -79,10 +81,12 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 | ID | Requisito | Prioridade | Status |
 |----|-----------|------------|--------|
 | MAT-01 | **Listar** as matérias do aluno com professor, prova, tempo, acerto e situação (`/materias`). | Alta | Feito |
-| MAT-02 | **Criar** matéria: nome (obrigatório), professor e data da prova (opcionais). | Alta | Feito |
+| MAT-02 | **Adicionar** matéria ao plano: nome (obrigatório), professor e data da prova (opcionais). | Alta | Feito |
+| MAT-08 | **Catálogo** com 153 matérias em 9 áreas (`catalogo.py`): sugestões enquanto digita e escolha por área; qualquer outro nome também é aceito. | Alta | Feito (v3) |
+| MAT-09 | Não deixar o mesmo aluno ter duas matérias com o mesmo nome (sem diferenciar maiúsculas); o catálogo marca as que já estão no plano. | Média | Feito (v3) |
 | MAT-03 | **Ver detalhe** com resumo e histórico de estudos (`/materia/<id>`). | Alta | Feito |
 | MAT-04 | **Editar** matéria (só o dono). | Alta | Feito |
-| MAT-05 | **Excluir** matéria com confirmação; apaga também os estudos dela. | Alta | Feito |
+| MAT-05 | **Excluir** matéria com confirmação, na tela de edição (zona de perigo); apaga também os estudos dela. | Alta | Feito |
 | MAT-06 | Acessar a matéria de outro aluno pela URL retorna 404. | Alta | Feito |
 | MAT-07 | Lista vazia mostra mensagem e botão para cadastrar a primeira matéria. | Média | Feito |
 
@@ -90,13 +94,13 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 
 | ID | Requisito | Prioridade | Status |
 |----|-----------|------------|--------|
-| EST-01 | **Registrar** estudo: matéria, data, tempo (min), assunto, exercícios feitos, exercícios certos e observações. | Alta | Feito |
-| EST-02 | Validação no servidor e no navegador: certos não pode passar de feitos; tempo entre 1 e 600 min. | Alta | Feito |
-| EST-03 | Data de hoje vem preenchida; vindo do detalhe da matéria, a matéria já vem escolhida. | Média | Feito |
+| EST-01 | **Registrar** estudo: matéria, assunto, data, tempo (**horas + minutos**), exercícios feitos, acertos e observações. | Alta | Feito (v3) |
+| EST-02 | Validação no servidor e no navegador: acertos não passa de feitos; tempo de 1 min a 10 h 59 min; data não pode ser no futuro. | Alta | Feito |
+| EST-03 | Data de hoje vem preenchida, com atalhos **Hoje / Ontem**; vindo do detalhe da matéria, a matéria já vem escolhida; o aviso de sucesso mostra a data. | Alta | Feito (v3) |
 | EST-04 | Botão mostra "Salvando..." e fica desativado para não registrar duas vezes. | Média | Feito |
 | EST-05 | **Excluir** estudo com confirmação. | Média | Feito |
 | EST-06 | Sem matérias, a página explica que é preciso cadastrar uma antes. | Média | Feito |
-| EST-07 | Editar um estudo já registrado. | Baixa | Próxima versão |
+| EST-07 | **Editar** um estudo já registrado. | Alta | Feito (v3) |
 
 ### 4.6 Painel
 
@@ -105,13 +109,17 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 | PAI-01 | Mostrar tempo total estudado, acerto geral e próxima prova (a mais próxima a partir de hoje). | Alta | Feito |
 | PAI-02 | Tabela "O que revisar" com matérias abaixo de 80% de acerto ou sem registros. | Alta | Feito |
 | PAI-03 | Primeiro acesso (sem matérias) mostra um guia em 3 passos. | Média | Feito |
+| PAI-04 | "O que revisar" ordenado por urgência, com o **pior assunto** de cada matéria e os dias até a prova. | Alta | Feito (v3) |
+| PAI-05 | Legenda "O que significa cada situação?" no Painel e em Matérias. | Média | Feito (v3) |
 
 ### 4.7 Regras de negócio
 
 | Regra | Definição |
 |-------|-----------|
 | Acerto | `exercícios certos ÷ exercícios feitos × 100`, arredondado. |
-| Situação | **Sem registros**: nenhum exercício · **Revisar**: < 70% · **Atenção**: 70% a 79% · **Em dia**: ≥ 80%. |
+| Situação | **Sem estudos**: nenhum estudo · **Sem exercícios**: há estudo, mas 0 exercícios · **Revisar**: < 70% · **Atenção**: 70% a 79% · **Em dia**: ≥ 80%. |
+| Prioridade no painel | Revisar → Atenção → Sem exercícios → Sem estudos; empate: prova mais próxima. |
+| Pior assunto | Estudo com a menor proporção de acertos (só estudos com exercícios). |
 | Próxima prova | Menor data de prova que seja hoje ou depois. |
 | Dono dos dados | Toda consulta filtra por `usuario_id` da sessão. |
 
@@ -133,7 +141,7 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 ## 6. Fluxo principal (usado no teste de usabilidade)
 
 ```
-Início → Criar conta → Entrar → Painel (guia) → Nova matéria → Detalhe da matéria
+Início → Criar conta (já entra) → Painel (guia) → Adicionar matéria (catálogo) → Detalhe da matéria
        → Registrar estudo → Detalhe atualizado → Painel ("O que revisar")
 ```
 
@@ -144,6 +152,7 @@ O teste com usuários desse fluxo está documentado em `docs/ihc/`.
 ## 7. Fora do escopo (esta versão)
 
 - Recuperação de senha por e-mail.
+- Horário da prova (só a data nesta versão).
 - Editar dados da conta (nome, e-mail, senha) e excluir a conta.
 - Gráficos de evolução ao longo do tempo.
 - Lembretes por e-mail ou notificação.
