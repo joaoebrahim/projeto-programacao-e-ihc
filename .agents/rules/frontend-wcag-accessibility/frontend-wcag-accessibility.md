@@ -10,8 +10,8 @@ Qualquer mudança em **`templates/`** ou **`static/`** deve seguir integralmente
 
 ## Pontos obrigatórios (resumo)
 
-- **Contraste:** texto comum ≥ 4.5:1; texto grande ≥ 3:1 (**1.4.3**). Usar as variáveis `--sp-*` de `style.css`, já conferidas. Em cartão escuro use `.card-escuro`/`.bloco-escuro` (o CSS já troca as cores de texto secundário e rótulo).
-- **Teclado:** tudo funciona com Tab, Shift+Tab, Enter e Espaço; foco sempre visível (contorno de 3 px escuro no claro e verde-limão no escuro) (**2.1.1**, **2.4.7**). Manter o link "Pular para o conteúdo".
+- **Contraste:** texto comum ≥ 4.5:1; texto grande ≥ 3:1 (**1.4.3**). Usar as variáveis `--sp-*` de `style.css`, já conferidas. Cor de marca é só o índigo (vários tons); vermelho/amarelo/verde só nos selos de situação. Em cartão escuro use `.card-escuro`/`.bloco-escuro` (o CSS já troca as cores de texto secundário e rótulo).
+- **Teclado:** tudo funciona com Tab, Shift+Tab, Enter e Espaço; foco sempre visível (contorno de 3 px escuro no claro e branco no escuro) (**2.1.1**, **2.4.7**). Manter o link "Pular para o conteúdo".
 - **Imagens e ícones:** `alt` descritivo, ou `alt=""` se decorativa; ícones do Bootstrap Icons com `aria-hidden="true"` quando há texto ao lado; botão só com ícone precisa de `aria-label` (**1.1.1**).
 - **Formulários:** todo campo com `<label for>`; dicas e erros ligados com `aria-describedby`; obrigatório indicado com texto (`*` + frase "Os campos com * são obrigatórios"), não só com cor (**3.3.1**, **3.3.2**).
 - **Estrutura:** um `h1` por página, sem pular níveis; `nav`, `main`, `footer`; tabelas com `<caption>` e `<th scope="col">` (**1.3.1**).

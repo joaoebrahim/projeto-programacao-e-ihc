@@ -8,7 +8,7 @@
     <div class="container py-lg-5">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6">
-                <p class="mb-4"><span class="etiqueta etiqueta-lima">Grátis · Código aberto</span></p>
+                <p class="mb-4"><span class="etiqueta etiqueta-destaque">Grátis · Código aberto</span></p>
                 <h1 class="titulo-display mb-4">Pare de estudar no <span class="marca-texto">escuro</span>.</h1>
                 <p class="texto-apoio text-body-secondary mb-4">
                     Anote o que estudou em menos de um minuto. O StudyPlan mostra qual matéria
@@ -16,9 +16,9 @@
                 </p>
                 <div class="d-flex flex-column flex-sm-row gap-2 mb-4">
                     {% if usuario %}
-                    <a href="{{ url_for('painel') }}" class="btn btn-lima btn-lg">Ir para o meu painel <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    <a href="{{ url_for('painel') }}" class="btn btn-claro btn-lg">Ir para o meu painel <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                     {% else %}
-                    <a href="{{ url_for('cadastro') }}" class="btn btn-lima btn-lg">Começar grátis agora <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    <a href="{{ url_for('cadastro') }}" class="btn btn-claro btn-lg">Começar grátis agora <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                     <form action="{{ url_for('entrar_demo') }}" method="post">
                         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-contorno-claro btn-lg w-100">Ver um exemplo pronto</button>
@@ -26,7 +26,7 @@
                     {% endif %}
                 </div>
                 <p class="small text-body-secondary mb-0">
-                    Para universitários, quem trabalha e estuda, concursos e ENEM.
+                    Para qualquer pessoa que tem uma prova pela frente.
                 </p>
             </div>
 
@@ -35,10 +35,10 @@
                 <div class="mock">
                     <div class="row g-3">
                         <div class="col-6">
-                            <div class="card card-lima p-3 h-100">
-                                <p class="rotulo mb-1" style="color: var(--sp-tinta);">Próxima prova</p>
+                            <div class="card card-destaque p-3 h-100">
+                                <p class="rotulo mb-1">Próxima prova</p>
                                 <p class="numero-gigante mb-0">10</p>
-                                <p class="fw-semibold mb-0">dias · Estatística</p>
+                                <p class="fw-semibold mb-0">dias para a prova</p>
                             </div>
                         </div>
                         <div class="col-6">
@@ -53,15 +53,15 @@
                                 <p class="rotulo mb-2">Foco de agora</p>
                                 <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                                     <div>
-                                        <p class="fw-bold mb-0">Probabilidade e Estatística</p>
-                                        <p class="small text-body-secondary mb-0">Pior assunto: Variância · 8 de 14</p>
+                                        <p class="fw-bold mb-0">Matéria A</p>
+                                        <p class="small text-body-secondary mb-0">Pior assunto: tema 2 · 8 de 14</p>
                                     </div>
                                     <span class="badge bg-danger-subtle text-danger-emphasis"><i class="bi bi-exclamation-octagon"></i> Revisar</span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center gap-2 pt-2">
                                     <div>
-                                        <p class="fw-bold mb-0">Lab. de Programação III</p>
-                                        <p class="small text-body-secondary mb-0">Pior assunto: Rotas no Flask · 7 de 10</p>
+                                        <p class="fw-bold mb-0">Matéria B</p>
+                                        <p class="small text-body-secondary mb-0">Pior assunto: tema 5 · 7 de 10</p>
                                     </div>
                                     <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> Atenção</span>
                                 </div>
@@ -92,8 +92,8 @@
                 <div class="card p-4 h-100">
                     <p class="ordem mb-3">01</p>
                     <h3>Monte o seu plano em segundos</h3>
-                    <p class="text-body-secondary mb-0">Escolha entre <strong>153 matérias prontas</strong>, de Cálculo a Direito Civil,
-                        ou digite qualquer outra. Coloque a data da prova.</p>
+                    <p class="text-body-secondary mb-0">Escolha entre <strong>153 matérias prontas</strong> ou digite
+                        qualquer outra. Coloque a data da prova.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-4">
@@ -151,7 +151,7 @@
                     <p class="text-body-secondary mb-0">Crie a conta e veja o seu primeiro resultado hoje.</p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <a href="{{ url_for('cadastro') }}" class="btn btn-lima btn-lg">Criar minha conta grátis</a>
+                    <a href="{{ url_for('cadastro') }}" class="btn btn-claro btn-lg">Criar minha conta grátis</a>
                 </div>
             </div>
         </div>

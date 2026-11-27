@@ -1,27 +1,32 @@
 /* =========================================================
    StudyPlan — design system (v4)
    Inspirado em apresentações de identidade de marca:
-   tipografia grande, blocos escuros com destaque em verde-limão,
-   cartões em grade ("bento"), etiquetas em pílula e seções numeradas.
+   tipografia grande, blocos escuros, cartões em grade ("bento"),
+   etiquetas em pílula e seções numeradas.
+
+   Paleta análoga (uma família só: índigo + lavanda + neutros frios).
+   Vermelho, amarelo e verde ficam reservados para a situação das matérias.
 
    Todas as combinações de cor foram conferidas (WCAG 2.1 AA):
-   azul #3048E8 no branco 6,5:1 · texto #5B6478 no branco 5,9:1 ·
-   branco na tinta #0B1020 18,9:1 · tinta no limão #C8F560 15:1 ·
-   borda de campo #7C869B no branco 3,7:1 (mínimo 3:1 para componentes).
+   índigo #4F46E5 no branco 6,3:1 · branco no índigo 6,3:1 ·
+   branco na tinta #1E1B4B 16:1 · lavanda #A5B4FC na tinta 8:1 ·
+   texto #5B6478 no branco 5,9:1 · borda de campo #7C869B 3,7:1.
    ========================================================= */
 
 :root {
     /* Cores da marca */
-    --sp-tinta: #0B1020;          /* fundo escuro e texto principal */
-    --sp-tinta-2: #161C33;        /* cartões dentro de blocos escuros */
-    --sp-azul: #3048E8;           /* cor principal (botões, links) */
-    --sp-azul-escuro: #2236B8;    /* hover/ativo */
-    --sp-azul-claro: #E9ECFF;     /* fundos suaves, item ativo do menu */
-    --sp-lima: #C8F560;           /* destaque (sempre com texto escuro ou sobre escuro) */
-    --sp-fundo: #F4F5FA;          /* fundo das páginas */
+    --sp-tinta: #1E1B4B;          /* índigo bem escuro: blocos escuros e texto principal */
+    --sp-tinta-2: #2A2766;        /* cartões dentro de blocos escuros */
+    --sp-tinta-borda: #3B3880;    /* bordas dentro de blocos escuros */
+    --sp-azul: #4F46E5;           /* índigo: cor principal (botões, links) */
+    --sp-azul-escuro: #4338CA;    /* hover/ativo */
+    --sp-azul-claro: #EEF2FF;     /* lavanda clara: fundos suaves, item ativo do menu */
+    --sp-destaque: #A5B4FC;       /* lavanda: destaque sobre fundo escuro */
+    --sp-destaque-claro: #C7D2FE; /* lavanda clara: marca-texto em fundo claro */
+    --sp-fundo: #F5F6FB;          /* fundo das páginas */
     --sp-texto-2: #5B6478;        /* texto secundário */
-    --sp-texto-escuro-2: #A9B1C7; /* texto secundário sobre fundo escuro */
-    --sp-borda: #E3E6EF;          /* bordas decorativas de cartões */
+    --sp-texto-escuro-2: #B4B8D9; /* texto secundário sobre fundo escuro */
+    --sp-borda: #E4E6F2;          /* bordas decorativas de cartões */
     --sp-borda-campo: #7C869B;    /* borda de campos (precisa de 3:1) */
 
     /* Tipografia */
@@ -34,11 +39,11 @@
 
     /* Bootstrap usando a nossa marca */
     --bs-primary: var(--sp-azul);
-    --bs-primary-rgb: 48, 72, 232;
+    --bs-primary-rgb: 79, 70, 229;
     --bs-link-color: var(--sp-azul);
-    --bs-link-color-rgb: 48, 72, 232;
+    --bs-link-color-rgb: 79, 70, 229;
     --bs-link-hover-color: var(--sp-azul-escuro);
-    --bs-link-hover-color-rgb: 34, 54, 184;
+    --bs-link-hover-color-rgb: 67, 56, 202;
     --bs-body-font-family: var(--sp-fonte);
     --bs-body-color: var(--sp-tinta);
     --bs-secondary-color: var(--sp-texto-2);
@@ -76,16 +81,16 @@ h3 { font-size: 1.2rem; font-weight: 700; }
     letter-spacing: -0.035em;
 }
 
-/* Palavra em destaque com "marca-texto" verde-limão */
+/* Palavra em destaque com "marca-texto" lavanda */
 .marca-texto {
-    background: linear-gradient(transparent 58%, var(--sp-lima) 58%);
+    background: linear-gradient(transparent 58%, var(--sp-destaque-claro) 58%);
     padding: 0 .1em;
 }
 
 .bloco-escuro .marca-texto,
 .card-escuro .marca-texto {
     background: none;
-    color: var(--sp-lima);
+    color: var(--sp-destaque);
     padding: 0;
 }
 
@@ -118,13 +123,14 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 }
 
 /* Cartão claro dentro de bloco escuro volta às cores normais (contraste) */
-.bloco-escuro .card:not(.card-escuro):not(.card-azul) .rotulo,
-.bloco-escuro .card:not(.card-escuro):not(.card-azul) .text-body-secondary {
+.bloco-escuro .card:not(.card-escuro):not(.card-azul):not(.card-destaque) .rotulo,
+.bloco-escuro .card:not(.card-escuro):not(.card-azul):not(.card-destaque) .text-body-secondary {
     color: var(--sp-texto-2) !important;
 }
 
-.bloco-escuro .card-lima .rotulo {
-    color: var(--sp-tinta) !important;
+.bloco-escuro .card-destaque .rotulo,
+.bloco-escuro .card-destaque .text-body-secondary {
+    color: var(--sp-azul-claro) !important;
 }
 
 /* Etiqueta em pílula (ex.: "01", "Grátis e aberto") */
@@ -141,9 +147,10 @@ h3 { font-size: 1.2rem; font-weight: 700; }
     color: var(--sp-azul-escuro);
 }
 
-.etiqueta-lima {
-    background-color: var(--sp-lima);
-    color: var(--sp-tinta);
+.etiqueta-destaque {
+    background-color: var(--sp-tinta-2);
+    color: var(--sp-destaque-claro);
+    border: 1px solid var(--sp-tinta-borda);
 }
 
 .etiqueta-escura {
@@ -160,8 +167,8 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 /* Grade sutil ao fundo (decorativa) */
 .fundo-grade {
     background-image:
-        linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
     background-size: 48px 48px;
 }
 
@@ -195,10 +202,15 @@ h3 { font-size: 1.2rem; font-weight: 700; }
     color: #ffffff;
 }
 
-.card-lima {
-    background-color: var(--sp-lima);
-    border-color: var(--sp-lima);
-    color: var(--sp-tinta);
+.card-destaque {
+    background-color: var(--sp-azul);
+    border-color: var(--sp-azul);
+    color: #ffffff;
+}
+
+.card-destaque .rotulo,
+.card-destaque .text-body-secondary {
+    color: var(--sp-azul-claro) !important;
 }
 
 /* Cartão inteiro clicável (o link fica no título; o ::after cobre o cartão) */
@@ -308,16 +320,16 @@ h3 { font-size: 1.2rem; font-weight: 700; }
     --bs-btn-hover-color: #ffffff;
 }
 
-/* Botão verde-limão (chamada principal em fundo escuro) */
-.btn-lima {
-    --bs-btn-bg: var(--sp-lima);
-    --bs-btn-border-color: var(--sp-lima);
+/* Botão claro (chamada principal em fundo escuro ou índigo) */
+.btn-claro {
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #ffffff;
     --bs-btn-color: var(--sp-tinta);
-    --bs-btn-hover-bg: #b6e84a;
-    --bs-btn-hover-border-color: #b6e84a;
-    --bs-btn-hover-color: var(--sp-tinta);
-    --bs-btn-active-bg: #a8dc3a;
-    --bs-btn-active-border-color: #a8dc3a;
+    --bs-btn-hover-bg: var(--sp-azul-claro);
+    --bs-btn-hover-border-color: var(--sp-azul-claro);
+    --bs-btn-hover-color: var(--sp-azul-escuro);
+    --bs-btn-active-bg: var(--sp-destaque-claro);
+    --bs-btn-active-border-color: var(--sp-destaque-claro);
     --bs-btn-active-color: var(--sp-tinta);
 }
 
@@ -439,7 +451,7 @@ legend {
     width: 80px;
     height: 8px;
     border-radius: 999px;
-    background-color: #E3E6EF;
+    background-color: var(--sp-borda);
     vertical-align: middle;
     margin-left: 8px;
     overflow: hidden;
@@ -519,12 +531,12 @@ legend {
     margin-bottom: 4px;
     border-radius: 8px;
     background-color: var(--sp-tinta-2);
-    border: 1px solid #2A3150;
+    border: 1px solid var(--sp-tinta-borda);
 }
 
 .dia.estudou::before {
-    background-color: var(--sp-lima);
-    border-color: var(--sp-lima);
+    background-color: var(--sp-destaque);
+    border-color: var(--sp-destaque);
 }
 
 /* ---------- Catálogo de matérias ---------- */
@@ -602,7 +614,7 @@ legend {
 .mock {
     border-radius: 24px;
     background-color: var(--sp-tinta-2);
-    border: 1px solid #2A3150;
+    border: 1px solid var(--sp-tinta-borda);
     padding: 20px;
 }
 
@@ -627,13 +639,15 @@ summary:focus-visible,
     box-shadow: none;
 }
 
-/* Em fundo escuro o contorno de foco fica verde-limão */
+/* Em fundo escuro o contorno de foco fica branco */
 .bloco-escuro a:focus-visible,
 .bloco-escuro .btn:focus-visible,
 .card-escuro a:focus-visible,
 .card-escuro .btn:focus-visible,
+.card-destaque a:focus-visible,
+.card-destaque .btn:focus-visible,
 footer a:focus-visible {
-    outline-color: var(--sp-lima);
+    outline-color: #ffffff;
 }
 
 /* Ao clicar num link com #, a seção não fica escondida atrás do menu fixo */

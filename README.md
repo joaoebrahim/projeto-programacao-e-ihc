@@ -6,8 +6,8 @@ O StudyPlan é um site open source para alunos se organizarem. O aluno cria a co
 matérias com a data da prova, registra cada sessão de estudo (tempo, exercícios feitos e acertos)
 e vê no painel o que precisa revisar antes das provas.
 
-As matérias vêm de um catálogo com 153 opções (de Cálculo a Direito Civil, de Anatomia a Redação),
-mas o aluno pode adicionar qualquer outra digitando o nome.
+As matérias vêm de um catálogo com 153 opções, mas o aluno pode adicionar qualquer outra
+digitando o nome.
 
 ## Tecnologias
 

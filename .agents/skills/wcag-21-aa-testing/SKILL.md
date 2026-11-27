@@ -18,11 +18,11 @@ No repositório, mudanças em **`templates/`** ou **`static/`** devem usar este 
 
 | Área | WCAG | O que conferir |
 |------|------|----------------|
-| Contraste | 1.4.3 | Texto normal ≥ **4.5:1**, texto grande (≥18pt ou 14pt bold) ≥ **3:1** em relação ao fundo |
+| Contraste | Índigo `#4F46E5` no branco 6,3:1 · branco no índigo 6,3:1 · branco no índigo-escuro `#1E1B4B` 16:1 · lavanda `#A5B4FC` no índigo-escuro 8:1 · texto secundário `#5B6478` 5,9:1 · borda de campo `#7C869B` 3,7:1 |
 | Teclado | 2.1.1 | Toda ação importante acessível **sem mouse** (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape` em diálogo) |
 | Conteúdo não textual | 1.1.1 | `alt` adequado em imagens informativas; `alt=""` se puramente decorativas |
 | Relações semânticas | 1.3.1 | `label`/`fieldset`/`legend`; `aria-*` só quando complementar árvore semântica |
-| Foco visível | 2.4.7 | `:focus`/`:focus-visible` nunca removidos sem equivalente igualmente perceptível |
+| Foco visível | `static/css/style.css` → contorno de 3 px: índigo-escuro `#1E1B4B` nas áreas claras e branco nas áreas escuras |
 
 ---
 
@@ -168,8 +168,8 @@ Evitar apenas `outline: none` sem substituto de alto contraste.
 | Critério | Onde |
 |----------|------|
 | Skip link | `templates/base.html` → "Pular para o conteúdo" (`visually-hidden-focusable`) |
-| Foco visível | `static/css/style.css` → contorno de 3 px: tinta `#0B1020` nas áreas claras e verde-limão `#C8F560` nas áreas escuras |
-| Contraste | Azul `#3048E8` no branco 6,5:1 · texto secundário `#5B6478` 5,9:1 · tinta no limão 15:1 · branco na tinta 18,9:1 · borda de campo `#7C869B` 3,7:1. Limão nunca recebe texto branco. |
+| Foco visível | `static/css/style.css` → contorno de 3 px: índigo-escuro `#1E1B4B` nas áreas claras e branco nas áreas escuras |
+| Contraste | Índigo `#4F46E5` no branco 6,3:1 · branco no índigo 6,3:1 · branco no índigo-escuro `#1E1B4B` 16:1 · lavanda `#A5B4FC` no índigo-escuro 8:1 · texto secundário `#5B6478` 5,9:1 · borda de campo `#7C869B` 3,7:1 |
 | Cor + texto | `_partials/situacao.html` → selo com palavra (Revisar/Atenção/Em dia) |
 | Formulários | `label for` em todos os campos, dicas com `aria-describedby`, erro do servidor em `role="alert"` |
 | Mensagens | `_partials/mensagens.html` com `aria-live="polite"` |

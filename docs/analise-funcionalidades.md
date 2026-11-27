@@ -227,16 +227,16 @@ O fluxo entre elas ficou em funil: o **Painel** aponta o foco → **Seu plano** 
 | Elemento | Decisão | Motivo (IHC/WCAG) |
 |----------|---------|-------------------|
 | **Tipografia** | Títulos em **Space Grotesk** (grande, espaçamento apertado) e texto em **Inter**, carregadas do Google Fonts. | Hierarquia visual forte: o olho acha primeiro o título e o número importante (H8). Inter é muito legível em telas pequenas. |
-| **Cores** | Tinta `#0B1020` (blocos escuros), azul `#3048E8` (ações), verde-limão `#C8F560` (destaque) e fundo `#F4F5FA`. | Contrastes conferidos: azul no branco 6,5:1, tinta no limão 15:1, texto secundário 5,9:1, borda de campo 3,7:1 (mínimo 3:1 para componentes, WCAG 1.4.11). O limão **nunca** recebe texto branco. |
+| **Cores** | Paleta de uma família só: índigo-escuro `#1E1B4B` (blocos escuros e texto), índigo `#4F46E5` (ações), lavanda `#A5B4FC`/`#C7D2FE` (destaques) e fundo `#F5F6FB`. Ver 7.5. | Contrastes conferidos: índigo no branco 6,3:1, branco no índigo 6,3:1, branco no índigo-escuro 16:1, lavanda no índigo-escuro 8:1, texto secundário 5,9:1, borda de campo 3,7:1 (mínimo 3:1 para componentes, WCAG 1.4.11). |
 | **Cartões "bento"** | Cartões arredondados (20 px) em grade, cada um com uma informação. | Agrupa o que é relacionado (proximidade, Gestalt) e cria pontos de leitura claros. |
-| **Cartão de destaque** | A próxima prova fica num cartão verde-limão com o número de dias gigante. | É a informação mais urgente; o destaque de cor e tamanho mostra a prioridade sem precisar ler tudo (H1). |
+| **Cartão de destaque** | A próxima prova fica num cartão índigo com o número de dias gigante em branco. | É a informação mais urgente; o destaque de cor e tamanho mostra a prioridade sem precisar ler tudo (H1). |
 | **Seções numeradas** | "01 Foco de agora · 02 Seu plano · 03 Últimos estudos". | Mostram a ordem de leitura e de prioridade. |
 | **Etiquetas em pílula e filtros** | Selos de situação, filtros e sugestões do catálogo em formato de pílula com 44 px de altura. | Área de toque confortável (WCAG 2.5.5) e aparência de "botão" deixa claro que dá para clicar. |
-| **Bolinhas dos 7 dias** | Quadradinhos verdes nos dias em que o aluno estudou. | Feedback visual imediato de constância. É decorativo (`aria-hidden`); o mesmo dado está em texto ("3 estudo(s) em 3 de 7 dias"). |
+| **Bolinhas dos 7 dias** | Quadradinhos lavanda nos dias em que o aluno estudou. | Feedback visual imediato de constância. É decorativo (`aria-hidden`); o mesmo dado está em texto ("3 estudo(s) em 3 de 7 dias"). |
 | **Cartão inteiro clicável** | Em Matérias o cartão todo leva ao detalhe (o link real fica no título). | Alvo grande (lei de Fitts) e leitor de tela continua lendo só o nome da matéria como link. |
-| **Foco no teclado** | Contorno de 3 px escuro nas áreas claras e **verde-limão** nas áreas escuras. | O foco fica visível em qualquer fundo (WCAG 2.4.7). |
+| **Foco no teclado** | Contorno de 3 px escuro nas áreas claras e **branco** nas áreas escuras e no cartão índigo. | O foco fica visível em qualquer fundo (WCAG 2.4.7). |
 | **Movimento** | Cartões sobem 2 px ao passar o mouse; tudo desligado com `prefers-reduced-motion`. | Feedback sutil sem incomodar quem prefere menos movimento. |
-| **Logo** | Quadrado azul arredondado com o ✓ em verde-limão. | Mesma paleta do site. |
+| **Logo** | Quadrado índigo arredondado com o ✓ branco. | Mesma paleta do site. |
 
 ### 7.4 Nova copy (mais chamativa)
 
@@ -247,6 +247,7 @@ O fluxo entre elas ficou em funil: o **Painel** aponta o foco → **Seu plano** 
 | Botão principal | Criar minha conta grátis | **Começar grátis agora →** |
 | Como funciona | Como funciona | **Três passos. Um minuto por dia.** "Sem planilha, sem fórmula, sem caderno perdido. Você anota, o StudyPlan calcula." |
 | Números do produto | — | **153** matérias prontas · **< 1 min** para registrar · **R$ 0** sem anúncios · **AA** acessível (fatos reais do produto, sem números inventados de usuários) |
+| Público | Para universitários, quem trabalha e estuda, concursos e ENEM. | **Para qualquer pessoa que tem uma prova pela frente.** |
 | Chamada final | — | **A próxima prova já tem data. E o seu plano?** |
 | Criar conta (painel lateral) | — | **Seu próximo 10 começa com um plano.** |
 | Entrar | Acesse o seu plano de estudos. | Seu plano está te esperando. / **Bom te ver de volta. Bora estudar?** |
@@ -254,3 +255,28 @@ O fluxo entre elas ficou em funil: o **Painel** aponta o foco → **Seu plano** 
 | Próxima prova | 07/12/2026 · faltam 10 dias | **10 dias para a prova** + botão **Estudar para essa prova** |
 
 A página inicial ficou **curta**: abertura (com uma ilustração do painel feita em HTML), "Como funciona" em grade e uma chamada final.
+
+### 7.5 Ajuste da paleta: saiu o verde-limão
+
+Na primeira versão do novo design, o destaque era verde-limão `#C8F560` ao lado do azul `#3048E8`. Na avaliação do autor, a mistura não combinou:
+
+| Problema | Explicação |
+|----------|------------|
+| **Dois focos competindo** | Limão e azul são cores muito saturadas e de famílias opostas. Na mesma tela, as duas chamam o olho ao mesmo tempo, e o aluno não sabe o que é mais importante (fere a hierarquia visual, H8). |
+| **Confusão com as cores de situação** | O verde-limão lembra o verde de "Em dia". Uma cor de destaque parecida com uma cor de significado atrapalha a leitura dos selos. |
+| **Cansaço visual** | Áreas grandes de limão sobre fundo escuro "vibram" e cansam a vista. |
+
+**Nova regra de cor (60-30-10), com cores análogas da mesma família:**
+
+| Papel | Cor | Uso |
+|-------|-----|-----|
+| 60% neutro | Fundo `#F5F6FB` e branco | Fundo das páginas e cartões |
+| 30% base | Índigo-escuro `#1E1B4B` | Abertura, blocos escuros, rodapé, texto principal |
+| 10% ação/destaque | Índigo `#4F46E5` + lavanda `#A5B4FC`/`#C7D2FE`/`#EEF2FF` | Botões, links, cartão da próxima prova, item ativo do menu, palavra em destaque |
+| Significado (só nos selos) | Vermelho, amarelo, verde, azul-claro, cinza | Revisar, Atenção, Em dia, Sem exercícios, Sem estudos |
+
+Assim o site tem **uma cor de marca só** (o índigo, em vários tons). O vermelho, o amarelo e o verde aparecem **apenas** quando querem dizer alguma coisa sobre a matéria. Em fundo escuro, o botão principal ficou **branco com texto índigo-escuro** (16:1), no lugar do botão limão.
+
+### 7.6 Copy geral, sem citar matérias ou públicos específicos
+
+A copy não cita mais matérias específicas ("de Cálculo a Direito Civil") nem públicos específicos ("universitários, concursos e ENEM"). O texto fala com **qualquer pessoa que estuda para provas**, e a ilustração do painel usa "Matéria A" e "Matéria B". As matérias específicas continuam só no catálogo, onde são opções de escolha e não propaganda. O mesmo vale para as dicas dos campos, que ficaram gerais: "Comece a digitar o nome da matéria...", "Ex.: capítulo 3, revisão geral...".

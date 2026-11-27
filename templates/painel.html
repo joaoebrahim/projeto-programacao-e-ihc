@@ -29,21 +29,21 @@
         {% if not materias %}
         <!-- Primeiro acesso: guia em 3 passos -->
         <div class="card card-escuro fundo-grade p-4 p-lg-5">
-            <p class="mb-3"><span class="etiqueta etiqueta-lima">Primeiros passos</span></p>
+            <p class="mb-3"><span class="etiqueta etiqueta-destaque">Primeiros passos</span></p>
             <h2 class="titulo-display fs-1 mb-4">Comece em 3 passos</h2>
             <ol class="list-unstyled row g-3 mb-4">
-                <li class="col-md-4"><span class="ordem" style="color: var(--sp-lima);">01</span>
+                <li class="col-md-4"><span class="ordem" style="color: var(--sp-destaque);">01</span>
                     <p class="fw-bold mb-1">Adicione uma matéria</p>
                     <p class="text-body-secondary mb-0">Escolha na lista de 153 ou digite a sua, com a data da prova.</p></li>
-                <li class="col-md-4"><span class="ordem" style="color: var(--sp-lima);">02</span>
+                <li class="col-md-4"><span class="ordem" style="color: var(--sp-destaque);">02</span>
                     <p class="fw-bold mb-1">Registre um estudo</p>
                     <p class="text-body-secondary mb-0">Assunto, tempo e, se fez exercícios, quantos acertou.</p></li>
-                <li class="col-md-4"><span class="ordem" style="color: var(--sp-lima);">03</span>
+                <li class="col-md-4"><span class="ordem" style="color: var(--sp-destaque);">03</span>
                     <p class="fw-bold mb-1">Volte aqui</p>
                     <p class="text-body-secondary mb-0">Veja o que revisar e o assunto em que mais errou.</p></li>
             </ol>
             <div>
-                <a href="{{ url_for('materia_nova') }}" class="btn btn-lima btn-lg">
+                <a href="{{ url_for('materia_nova') }}" class="btn btn-claro btn-lg">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar a primeira matéria
                 </a>
             </div>
@@ -54,8 +54,8 @@
         <div class="row g-3 mb-5">
             <div class="col-lg-5">
                 {% set p = resumo.proxima %}
-                <div class="card card-lima p-4 h-100 d-flex flex-column">
-                    <p class="rotulo mb-2" style="color: var(--sp-tinta);"><i class="bi bi-calendar-event" aria-hidden="true"></i> Próxima prova</p>
+                <div class="card card-destaque p-4 h-100 d-flex flex-column">
+                    <p class="rotulo mb-2"><i class="bi bi-calendar-event" aria-hidden="true"></i> Próxima prova</p>
                     {% if p %}
                     {% set d = p.data_prova | dias_restantes %}
                     <div class="d-flex align-items-end gap-2 mb-2">
@@ -69,12 +69,12 @@
                     <p class="fw-bold fs-5 mb-0">{{ p.nome }}</p>
                     <p class="mb-3">{{ p.data_prova | data_br }}</p>
                     <div class="mt-auto">
-                        <a href="{{ url_for('registrar', materia=p.id) }}" class="btn btn-dark">Estudar para essa prova</a>
+                        <a href="{{ url_for('registrar', materia=p.id) }}" class="btn btn-claro">Estudar para essa prova</a>
                     </div>
                     {% else %}
                     <p class="numero mb-2">Nenhuma prova marcada</p>
                     <p class="mb-3">Coloque a data das provas para ver a contagem regressiva.</p>
-                    <div class="mt-auto"><a href="{{ url_for('minhas_materias') }}" class="btn btn-dark">Adicionar datas</a></div>
+                    <div class="mt-auto"><a href="{{ url_for('minhas_materias') }}" class="btn btn-claro">Adicionar datas</a></div>
                     {% endif %}
                 </div>
             </div>

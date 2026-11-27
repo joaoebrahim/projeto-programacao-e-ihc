@@ -36,7 +36,7 @@
                             <label for="nome" class="form-label">Matéria *</label>
                             <input type="text" id="nome" name="nome" class="form-control{{ f.inv('nome') }}" maxlength="80"
                                 list="catalogo-materias" value="{{ valores.nome or '' }}"
-                                placeholder="Comece a digitar: cálculo, anatomia, redação..." required
+                                placeholder="Comece a digitar o nome da matéria..." required
                                 autocomplete="off" {{ f.attrs('nome', 'dica-nome') }} {% if not campo %}autofocus{% endif %}>
                             <datalist id="catalogo-materias">
                                 {% for nome in catalogo %}
