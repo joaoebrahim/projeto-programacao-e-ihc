@@ -7,33 +7,58 @@
     <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
             <div>
-                <h1 class="fw-bold mb-1">Olá, estudante!</h1>
+                <h1 class="fw-bold mb-1">Olá, {{ usuario.nome.split()[0] }}!</h1>
                 <p class="text-body-secondary mb-0">Este é o resumo dos seus estudos no semestre.</p>
             </div>
+            {% if materias %}
             <a href="{{ url_for('registrar') }}" class="btn btn-primary">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar estudo
             </a>
+            {% endif %}
         </div>
+
+        {% if not materias %}
+        <!-- Primeiro acesso: guia em 3 passos -->
+        <div class="card p-4">
+            <h2 class="fs-4 fw-bold mb-2">Vamos começar?</h2>
+            <p class="text-body-secondary">Em três passos você já vê o que precisa revisar.</p>
+            <ol class="mb-4">
+                <li>Cadastre uma matéria e a data da prova;</li>
+                <li>Registre um estudo (tempo, assunto, exercícios e acertos);</li>
+                <li>Volte aqui para ver o seu aproveitamento.</li>
+            </ol>
+            <div>
+                <a href="{{ url_for('materia_nova') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar a primeira matéria
+                </a>
+            </div>
+        </div>
+        {% else %}
 
         <!-- Resumo -->
         <div class="row g-3 mb-5">
             <div class="col-md-4">
                 <div class="card h-100 p-3">
-                    <p class="text-body-secondary small mb-1"><i class="bi bi-stopwatch text-primary" aria-hidden="true"></i> Horas estudadas</p>
-                    <p class="fs-3 fw-bold mb-0">{{ resumo.horas }} h</p>
+                    <p class="text-body-secondary small mb-1"><i class="bi bi-stopwatch text-primary" aria-hidden="true"></i> Tempo estudado</p>
+                    <p class="fs-3 fw-bold mb-0">{{ resumo.minutos | horas }}</p>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="card h-100 p-3">
                     <p class="text-body-secondary small mb-1"><i class="bi bi-bar-chart text-primary" aria-hidden="true"></i> Acerto geral</p>
-                    <p class="fs-3 fw-bold mb-0">{{ resumo.acerto }}%</p>
+                    <p class="fs-3 fw-bold mb-0">{% if resumo.acerto is none %}—{% else %}{{ resumo.acerto }}%{% endif %}</p>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="card h-100 p-3">
                     <p class="text-body-secondary small mb-1"><i class="bi bi-calendar-event text-primary" aria-hidden="true"></i> Próxima prova</p>
-                    <p class="fs-3 fw-bold mb-0">{{ resumo.prova_data }}</p>
-                    <p class="text-body-secondary small mb-0">{{ resumo.prova_materia }}</p>
+                    {% if resumo.proxima %}
+                    <p class="fs-3 fw-bold mb-0">{{ resumo.proxima.data_prova | data_br }}</p>
+                    <p class="text-body-secondary small mb-0">{{ resumo.proxima.nome }}</p>
+                    {% else %}
+                    <p class="fs-3 fw-bold mb-0">—</p>
+                    <p class="text-body-secondary small mb-0">Nenhuma prova marcada</p>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -54,14 +79,14 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for materia in materias if materia.horas == 0 or materia.acerto < 80 %}
+                            {% for materia in materias if materia.exercicios == 0 or materia.acerto < 80 %}
                             <tr>
                                 <td class="fw-semibold">
                                     <a href="{{ url_for('materia', id=materia.id) }}">{{ materia.nome }}</a>
                                 </td>
-                                <td class="d-none d-md-table-cell">{{ materia.prova }}</td>
+                                <td class="d-none d-md-table-cell">{{ materia.data_prova | data_br }}</td>
                                 <td>
-                                    {% if materia.horas == 0 %}
+                                    {% if materia.exercicios == 0 %}
                                     —
                                     {% else %}
                                     {{ materia.acerto }}%
@@ -83,6 +108,7 @@
                 <p class="mt-3 mb-0"><a href="{{ url_for('minhas_materias') }}">Ver todas as matérias</a></p>
             </div>
         </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

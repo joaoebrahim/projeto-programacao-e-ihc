@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% set editando = materia is not none %}
+
+{% block title %}{% if editando %}Editar matéria{% else %}Nova matéria{% endif %} · StudyPlan{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-7">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('minhas_materias') }}">Minhas matérias</a></li>
+                        {% if editando %}
+                        <li class="breadcrumb-item"><a href="{{ url_for('materia', id=materia.id) }}">{{ materia.nome }}</a></li>
+                        {% endif %}
+                        <li class="breadcrumb-item active" aria-current="page">{% if editando %}Editar{% else %}Nova matéria{% endif %}</li>
+                    </ol>
+                </nav>
+
+                <h1 class="fw-bold mb-1">{% if editando %}Editar matéria{% else %}Nova matéria{% endif %}</h1>
+                <p class="text-body-secondary mb-4">Os campos com * são obrigatórios.</p>
+
+                {% include '_partials/erro_form.html' %}
+
+                <div class="card p-4">
+                    <form action="{{ url_for('materia_editar_enviar', id=materia.id) if editando else url_for('materia_nova_enviar') }}"
+                        method="post">
+                        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome da matéria *</label>
+                            <input type="text" id="nome" name="nome" class="form-control" maxlength="80"
+                                value="{{ valores.nome or '' }}" placeholder="Ex.: Cálculo I" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="professor" class="form-label">Professor(a)</label>
+                            <input type="text" id="professor" name="professor" class="form-control" maxlength="80"
+                                value="{{ valores.professor or '' }}" placeholder="Ex.: Profa. Ana Lima">
+                        </div>
+                        <div class="mb-4">
+                            <label for="data_prova" class="form-label">Data da próxima prova</label>
+                            <input type="date" id="data_prova" name="data_prova" class="form-control"
+                                value="{{ valores.data_prova or '' }}" aria-describedby="dica-prova">
+                            <div id="dica-prova" class="form-text">Se ainda não souber, deixe em branco e preencha depois.</div>
+                        </div>
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                {% if editando %}Salvar alterações{% else %}Cadastrar matéria{% endif %}
+                            </button>
+                            <a href="{{ url_for('materia', id=materia.id) if editando else url_for('minhas_materias') }}"
+                                class="btn btn-outline-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

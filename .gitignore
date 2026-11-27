@@ -6,3 +6,7 @@ contexto-disciplina.md
 # Python
 __pycache__/
 .venv/
+
+# Banco de dados local e segredos
+*.db
+.env

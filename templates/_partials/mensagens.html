@@ -1,0 +1,14 @@
+{# Mensagens rápidas (flash) guardadas na sessão por uma requisição e mostradas na próxima #}
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+{% if mensagens %}
+<div class="container pt-4" role="status" aria-live="polite">
+    {% for categoria, texto in mensagens %}
+    <div class="alert {% if categoria == 'sucesso' %}alert-success{% elif categoria == 'aviso' %}alert-warning{% else %}alert-info{% endif %} alert-dismissible mb-0" >
+        <i class="bi {% if categoria == 'sucesso' %}bi-check-circle{% else %}bi-info-circle{% endif %}" aria-hidden="true"></i>
+        {{ texto }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

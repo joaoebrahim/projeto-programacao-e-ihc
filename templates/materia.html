@@ -17,33 +17,41 @@
             <div>
                 <div class="mb-2">{% include '_partials/situacao.html' %}</div>
                 <h1 class="fw-bold mb-1">{{ materia.nome }}</h1>
-                <p class="text-body-secondary mb-0">{{ materia.professor }}</p>
+                <p class="text-body-secondary mb-0">{{ materia.professor or 'Professor(a) não informado(a)' }}</p>
             </div>
-            <a href="{{ url_for('registrar') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar estudo
-            </a>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <a href="{{ url_for('registrar', materia=materia.id) }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar estudo
+                </a>
+                <a href="{{ url_for('materia_editar', id=materia.id) }}" class="btn btn-outline-primary">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                </a>
+            </div>
         </div>
 
         <!-- Resumo -->
         <div class="row g-3 mb-5">
             <div class="col-sm-4">
                 <div class="card h-100 p-3">
-                    <p class="text-body-secondary small mb-1">Horas estudadas</p>
-                    <p class="fs-3 fw-bold mb-0">{{ materia.horas }} h</p>
+                    <p class="text-body-secondary small mb-1">Tempo estudado</p>
+                    <p class="fs-3 fw-bold mb-0">{{ materia.minutos | horas }}</p>
                 </div>
             </div>
             <div class="col-sm-4">
                 <div class="card h-100 p-3">
                     <p class="text-body-secondary small mb-1">Acerto</p>
                     <p class="fs-3 fw-bold mb-0">
-                        {% if materia.horas == 0 %}—{% else %}{{ materia.acerto }}%{% endif %}
+                        {% if materia.exercicios == 0 %}—{% else %}{{ materia.acerto }}%{% endif %}
                     </p>
+                    {% if materia.exercicios %}
+                    <p class="text-body-secondary small mb-0">{{ materia.acertos }} de {{ materia.exercicios }} exercícios</p>
+                    {% endif %}
                 </div>
             </div>
             <div class="col-sm-4">
                 <div class="card h-100 p-3">
                     <p class="text-body-secondary small mb-1">Próxima prova</p>
-                    <p class="fs-3 fw-bold mb-0">{{ materia.prova }}</p>
+                    <p class="fs-3 fw-bold mb-0">{{ materia.data_prova | data_br }}</p>
                 </div>
             </div>
         </div>
@@ -54,29 +62,46 @@
             <div class="card-body p-2 p-sm-3">
                 <div class="table-responsive">
                     <table class="table table-bordered align-middle mb-0">
+                        <caption class="visually-hidden">Estudos registrados em {{ materia.nome }}, do mais recente para o mais antigo</caption>
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Data</th>
                                 <th scope="col">Assunto</th>
-                                <th scope="col">Tempo</th>
+                                <th scope="col" class="d-none d-sm-table-cell">Tempo</th>
                                 <th scope="col">Acertos</th>
+                                <th scope="col"><span class="visually-hidden">Ações</span></th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for sessao in materia.sessoes %}
+                            {% for estudo in estudos %}
                             <tr>
-                                <td>{{ sessao.data }}</td>
-                                <td>{{ sessao.assunto }}</td>
-                                <td>{{ sessao.tempo }}</td>
-                                <td>{{ sessao.acertos }} de {{ sessao.exercicios }}</td>
+                                <td>{{ estudo.data | data_br }}</td>
+                                <td>
+                                    {{ estudo.assunto }}
+                                    {% if estudo.observacoes %}
+                                    <p class="small text-body-secondary mb-0">{{ estudo.observacoes }}</p>
+                                    {% endif %}
+                                </td>
+                                <td class="d-none d-sm-table-cell">{{ estudo.minutos | horas }}</td>
+                                <td>{{ estudo.acertos }} de {{ estudo.exercicios }}</td>
+                                <td class="text-end">
+                                    <form action="{{ url_for('estudo_excluir', id=estudo.id) }}" method="post"
+                                        data-confirmar="Excluir o estudo “{{ estudo.assunto }}”? Essa ação não pode ser desfeita.">
+                                        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            aria-label="Excluir o estudo {{ estudo.assunto }} de {{ estudo.data | data_br }}">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> <span class="d-none d-md-inline">Excluir</span>
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="4" class="text-center py-4">
+                                <td colspan="5" class="text-center py-4">
                                     <i class="bi bi-journal-x fs-2 text-body-secondary" aria-hidden="true"></i>
                                     <p class="fw-semibold mb-1">Nenhum estudo registrado ainda</p>
                                     <p class="text-body-secondary mb-3">Registre o seu primeiro estudo para ver o seu aproveitamento.</p>
-                                    <a href="{{ url_for('registrar') }}" class="btn btn-outline-primary">Registrar estudo</a>
+                                    <a href="{{ url_for('registrar', materia=materia.id) }}" class="btn btn-outline-primary">Registrar estudo</a>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -84,6 +109,19 @@
                     </table>
                 </div>
             </div>
+        </div>
+
+        <!-- Excluir matéria -->
+        <div class="card p-4 mt-5 border-danger-subtle">
+            <h2 class="fs-5 fw-bold mb-2">Excluir matéria</h2>
+            <p class="text-body-secondary">Apaga a matéria e todos os estudos registrados nela.</p>
+            <form action="{{ url_for('materia_excluir', id=materia.id) }}" method="post"
+                data-confirmar="Excluir a matéria “{{ materia.nome }}” e todos os estudos dela? Essa ação não pode ser desfeita.">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash" aria-hidden="true"></i> Excluir matéria
+                </button>
+            </form>
         </div>
     </div>
 </section>

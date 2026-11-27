@@ -1,4 +1,5 @@
-{% if materia.horas == 0 %}
+{# Selo de situação. Usa texto + cor (a cor nunca é a única informação). #}
+{% if materia.exercicios == 0 %}
 <span class="badge text-wrap bg-secondary-subtle text-secondary-emphasis">Sem registros</span>
 {% elif materia.acerto < 70 %}
 <span class="badge text-wrap bg-danger-subtle text-danger-emphasis">Revisar</span>

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Erro {{ codigo }} · StudyPlan{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container text-center">
+        <p class="fw-bold text-primary mb-1">Erro {{ codigo }}</p>
+        <h1 class="fw-bold mb-3">{{ mensagem }}</h1>
+        <p class="text-body-secondary mb-4">O endereço pode estar errado ou a página não é da sua conta.</p>
+        <a href="{{ url_for('painel') if usuario else url_for('home') }}" class="btn btn-primary">
+            {% if usuario %}Voltar ao painel{% else %}Voltar ao início{% endif %}
+        </a>
+    </div>
+</section>
+{% endblock %}

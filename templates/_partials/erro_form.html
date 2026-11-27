@@ -1,0 +1,6 @@
+{# Erro de validação vindo do servidor. O id "erro-form" é ligado aos campos por aria-describedby. #}
+{% if erro %}
+<div id="erro-form" class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ erro }}
+</div>
+{% endif %}
