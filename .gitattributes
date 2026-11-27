@@ -1,0 +1,2 @@
+# Arquivos .bat precisam de fim de linha do Windows (CRLF) para funcionar bem
+*.bat text eol=crlf

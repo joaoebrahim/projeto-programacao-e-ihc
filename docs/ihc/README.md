@@ -22,3 +22,5 @@ Documentação da pesquisa com usuários da disciplina de Interação Humano-Com
 **Kit presencial (docs 02–07):** para repetir o teste com pessoas reais — P1 (mãe), P2 (irmã) e P3 (cunhado).
 
 **Método:** teste moderado presencial, com *think-aloud* (pensar em voz alta), cronômetro, observação e questionário SUS ao final.
+
+**Melhorias feitas a partir da pesquisa:** [`../analise-funcionalidades.md`](../analise-funcionalidades.md) · **Roteiro da apresentação:** [`../apresentacao.md`](../apresentacao.md)

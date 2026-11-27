@@ -4,6 +4,8 @@ Inspeção do StudyPlan pelas **10 heurísticas de usabilidade de Jakob Nielsen*
 
 Gravidade: 0 (não é problema) · 1 (cosmético) · 2 (pequeno) · 3 (grande) · 4 (catástrofe).
 
+> **Versão avaliada:** esta inspeção foi feita na versão 2 do site, antes da pesquisa e do redesenho. As cores e telas citadas aqui são dessa versão. O que mudou depois, e por quê, está em `docs/analise-funcionalidades.md`.
+
 ## Como o sistema atende cada heurística
 
 | # | Heurística | Como o StudyPlan atende | Problemas encontrados |
