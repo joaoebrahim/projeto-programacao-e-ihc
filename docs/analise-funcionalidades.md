@@ -281,7 +281,7 @@ Assim o site tem **uma cor de marca só** (o índigo, em vários tons). O vermel
 
 A copy não cita mais matérias específicas ("de Cálculo a Direito Civil") nem públicos específicos ("universitários, concursos e ENEM"). O texto fala com **qualquer pessoa que estuda para provas**, e a ilustração do painel usa "Matéria A" e "Matéria B". As matérias específicas continuam só no catálogo, onde são opções de escolha e não propaganda. O mesmo vale para as dicas dos campos, que ficaram gerais: "Comece a digitar o nome da matéria...", "Ex.: capítulo 3, revisão geral...".
 
-### 7.7 Teste de motion na página inicial (branch de teste, fora da produção)
+### 7.7 Motion na página inicial (testado numa branch separada e aprovado para a produção)
 
 Animações só na página inicial, em arquivos separados (`static/css/motion.css` e `static/js/motion.js`, carregados apenas em `home.html`):
 
