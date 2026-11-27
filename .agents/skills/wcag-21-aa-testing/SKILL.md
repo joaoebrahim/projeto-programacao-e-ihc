@@ -168,8 +168,8 @@ Evitar apenas `outline: none` sem substituto de alto contraste.
 | Critério | Onde |
 |----------|------|
 | Skip link | `templates/base.html` → "Pular para o conteúdo" (`visually-hidden-focusable`) |
-| Foco visível | `static/css/style.css` → contorno preto de 3 px em links, botões e campos |
-| Contraste | Azul `#0a58ca` em fundo branco (6,4:1) e no fundo cinza `#f2f4f7` (5,8:1); textos secundários do Bootstrap ≥ 4.5:1 |
+| Foco visível | `static/css/style.css` → contorno de 3 px: tinta `#0B1020` nas áreas claras e verde-limão `#C8F560` nas áreas escuras |
+| Contraste | Azul `#3048E8` no branco 6,5:1 · texto secundário `#5B6478` 5,9:1 · tinta no limão 15:1 · branco na tinta 18,9:1 · borda de campo `#7C869B` 3,7:1. Limão nunca recebe texto branco. |
 | Cor + texto | `_partials/situacao.html` → selo com palavra (Revisar/Atenção/Em dia) |
 | Formulários | `label for` em todos os campos, dicas com `aria-describedby`, erro do servidor em `role="alert"` |
 | Mensagens | `_partials/mensagens.html` com `aria-live="polite"` |

@@ -1,57 +1,285 @@
-/* ===== Design system do StudyPlan ===== */
+/* =========================================================
+   StudyPlan — design system (v4)
+   Inspirado em apresentações de identidade de marca:
+   tipografia grande, blocos escuros com destaque em verde-limão,
+   cartões em grade ("bento"), etiquetas em pílula e seções numeradas.
 
-/* Cores (contraste mínimo de 4.5:1 conferido) */
+   Todas as combinações de cor foram conferidas (WCAG 2.1 AA):
+   azul #3048E8 no branco 6,5:1 · texto #5B6478 no branco 5,9:1 ·
+   branco na tinta #0B1020 18,9:1 · tinta no limão #C8F560 15:1 ·
+   borda de campo #7C869B no branco 3,7:1 (mínimo 3:1 para componentes).
+   ========================================================= */
+
 :root {
-    --sp-azul: #0a58ca;
-    --sp-azul-escuro: #084298;
-    --sp-fundo: #f2f4f7;
-    --sp-borda: #c9ced6;
+    /* Cores da marca */
+    --sp-tinta: #0B1020;          /* fundo escuro e texto principal */
+    --sp-tinta-2: #161C33;        /* cartões dentro de blocos escuros */
+    --sp-azul: #3048E8;           /* cor principal (botões, links) */
+    --sp-azul-escuro: #2236B8;    /* hover/ativo */
+    --sp-azul-claro: #E9ECFF;     /* fundos suaves, item ativo do menu */
+    --sp-lima: #C8F560;           /* destaque (sempre com texto escuro ou sobre escuro) */
+    --sp-fundo: #F4F5FA;          /* fundo das páginas */
+    --sp-texto-2: #5B6478;        /* texto secundário */
+    --sp-texto-escuro-2: #A9B1C7; /* texto secundário sobre fundo escuro */
+    --sp-borda: #E3E6EF;          /* bordas decorativas de cartões */
+    --sp-borda-campo: #7C869B;    /* borda de campos (precisa de 3:1) */
 
-    /* Fonte sem serifa */
-    --sp-fonte: Arial, Helvetica, sans-serif;
+    /* Tipografia */
+    --sp-fonte-titulo: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+    --sp-fonte: "Inter", "Segoe UI", Arial, sans-serif;
 
-    /* Faz o Bootstrap usar o nosso azul */
+    /* Formas */
+    --sp-raio: 20px;              /* cartões */
+    --sp-raio-campo: 12px;        /* campos */
+
+    /* Bootstrap usando a nossa marca */
     --bs-primary: var(--sp-azul);
-    --bs-primary-rgb: 10, 88, 202;
-    --bs-link-color-rgb: 10, 88, 202;
-
-    /* Cantos retos em botões, campos, caixas e selos */
-    --bs-border-radius: 0;
+    --bs-primary-rgb: 48, 72, 232;
+    --bs-link-color: var(--sp-azul);
+    --bs-link-color-rgb: 48, 72, 232;
+    --bs-link-hover-color: var(--sp-azul-escuro);
+    --bs-link-hover-color-rgb: 34, 54, 184;
+    --bs-body-font-family: var(--sp-fonte);
+    --bs-body-color: var(--sp-tinta);
+    --bs-secondary-color: var(--sp-texto-2);
     --bs-border-color: var(--sp-borda);
+    --bs-border-radius: var(--sp-raio-campo);
+    --bs-border-radius-sm: 8px;
+    --bs-border-radius-lg: var(--sp-raio);
 }
 
 body {
     background-color: var(--sp-fundo);
     font-family: var(--sp-fonte);
+    color: var(--sp-tinta);
+    line-height: 1.55;
 }
 
-/* Escala de títulos */
-h1 {
-    font-size: 2rem;
+.text-body-secondary {
+    color: var(--sp-texto-2) !important;
 }
 
-h2 {
-    font-size: 1.5rem;
+/* ---------- Títulos ---------- */
+h1, h2, h3, .titulo-display {
+    font-family: var(--sp-fonte-titulo);
+    letter-spacing: -0.02em;
 }
 
-h3 {
-    font-size: 1.25rem;
+h1 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.5rem); font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+
+.titulo-display {
+    font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
 }
 
-/* Título de seção com uma linha azul embaixo */
+/* Palavra em destaque com "marca-texto" verde-limão */
+.marca-texto {
+    background: linear-gradient(transparent 58%, var(--sp-lima) 58%);
+    padding: 0 .1em;
+}
+
+.bloco-escuro .marca-texto,
+.card-escuro .marca-texto {
+    background: none;
+    color: var(--sp-lima);
+    padding: 0;
+}
+
+/* Título de seção com etiqueta numerada (01, 02...) */
 .titulo-secao {
-    border-bottom: 3px solid var(--sp-azul);
-    padding-bottom: 8px;
-    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
-/* Faixa azul do topo das páginas Início e Sobre */
-.topo {
-    background-color: var(--sp-azul);
+/* Texto de apoio */
+.texto-apoio {
+    font-size: 1.125rem;
+    max-width: 620px;
+}
+
+/* Rótulo pequeno em caixa alta */
+.rotulo {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--sp-texto-2);
+}
+
+.bloco-escuro .rotulo,
+.card-escuro .rotulo {
+    color: var(--sp-texto-escuro-2);
+}
+
+/* Cartão claro dentro de bloco escuro volta às cores normais (contraste) */
+.bloco-escuro .card:not(.card-escuro):not(.card-azul) .rotulo,
+.bloco-escuro .card:not(.card-escuro):not(.card-azul) .text-body-secondary {
+    color: var(--sp-texto-2) !important;
+}
+
+.bloco-escuro .card-lima .rotulo {
+    color: var(--sp-tinta) !important;
+}
+
+/* Etiqueta em pílula (ex.: "01", "Grátis e aberto") */
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    background-color: var(--sp-azul-claro);
+    color: var(--sp-azul-escuro);
+}
+
+.etiqueta-lima {
+    background-color: var(--sp-lima);
+    color: var(--sp-tinta);
+}
+
+.etiqueta-escura {
+    background-color: var(--sp-tinta);
     color: #ffffff;
 }
 
-/* Botões */
+/* ---------- Blocos ---------- */
+.bloco-escuro {
+    background-color: var(--sp-tinta);
+    color: #ffffff;
+}
+
+/* Grade sutil ao fundo (decorativa) */
+.fundo-grade {
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+/* Faixa do topo das páginas internas públicas (Sobre) */
+.topo {
+    background-color: var(--sp-tinta);
+    color: #ffffff;
+}
+
+/* ---------- Cartões ---------- */
+.card {
+    border: 1px solid var(--sp-borda);
+    border-radius: var(--sp-raio);
+    background-color: #ffffff;
+}
+
+.card-escuro {
+    background-color: var(--sp-tinta);
+    border-color: var(--sp-tinta);
+    color: #ffffff;
+}
+
+.card-escuro .text-body-secondary,
+.bloco-escuro .text-body-secondary {
+    color: var(--sp-texto-escuro-2) !important;
+}
+
+.card-azul {
+    background-color: var(--sp-azul);
+    border-color: var(--sp-azul);
+    color: #ffffff;
+}
+
+.card-lima {
+    background-color: var(--sp-lima);
+    border-color: var(--sp-lima);
+    color: var(--sp-tinta);
+}
+
+/* Cartão inteiro clicável (o link fica no título; o ::after cobre o cartão) */
+.card-link {
+    position: relative;
+    transition: border-color .15s, transform .15s;
+}
+
+.card-link:hover {
+    border-color: var(--sp-azul);
+    transform: translateY(-2px);
+}
+
+.card-link .link-cartao::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.card-link .link-cartao {
+    color: inherit;
+    text-decoration: none;
+}
+
+.card-link:focus-within {
+    outline: 3px solid var(--sp-tinta);
+    outline-offset: 2px;
+}
+
+/* Número grande */
+.numero {
+    font-family: var(--sp-fonte-titulo);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 0;
+}
+
+.numero-gigante {
+    font-family: var(--sp-fonte-titulo);
+    font-size: clamp(3.5rem, 2.5rem + 3vw, 5rem);
+    font-weight: 700;
+    line-height: .95;
+    letter-spacing: -0.04em;
+}
+
+/* Cartões de número (detalhe da matéria): o número grande já dá o destaque */
+.card-numero .numero {
+    font-size: 1.9rem;
+}
+
+/* Número de ordem (01, 02, 03) */
+.ordem {
+    font-family: var(--sp-fonte-titulo);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sp-azul);
+}
+
+/* ---------- Botões ---------- */
+.btn {
+    --bs-btn-padding-y: .65rem;
+    --bs-btn-padding-x: 1.25rem;
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: 999px;
+    min-height: 44px;    /* área de toque mínima */
+}
+
+.btn-sm {
+    --bs-btn-padding-y: .35rem;
+    --bs-btn-padding-x: .8rem;
+    min-height: 36px;
+}
+
+.btn-lg {
+    --bs-btn-padding-y: .85rem;
+    --bs-btn-padding-x: 1.6rem;
+    --bs-btn-font-size: 1.05rem;
+}
+
 .btn-primary {
     --bs-btn-bg: var(--sp-azul);
     --bs-btn-border-color: var(--sp-azul);
@@ -59,6 +287,8 @@ h3 {
     --bs-btn-hover-border-color: var(--sp-azul-escuro);
     --bs-btn-active-bg: var(--sp-azul-escuro);
     --bs-btn-active-border-color: var(--sp-azul-escuro);
+    --bs-btn-disabled-bg: var(--sp-azul);
+    --bs-btn-disabled-border-color: var(--sp-azul);
 }
 
 .btn-outline-primary {
@@ -70,147 +300,101 @@ h3 {
     --bs-btn-active-border-color: var(--sp-azul-escuro);
 }
 
-/* Área de toque mínima de 44px em botões, links do menu e campos */
-.btn {
-    --bs-btn-padding-y: .625rem;
+.btn-outline-secondary {
+    --bs-btn-color: var(--sp-tinta);
+    --bs-btn-border-color: var(--sp-borda-campo);
+    --bs-btn-hover-bg: var(--sp-tinta);
+    --bs-btn-hover-border-color: var(--sp-tinta);
+    --bs-btn-hover-color: #ffffff;
+}
+
+/* Botão verde-limão (chamada principal em fundo escuro) */
+.btn-lima {
+    --bs-btn-bg: var(--sp-lima);
+    --bs-btn-border-color: var(--sp-lima);
+    --bs-btn-color: var(--sp-tinta);
+    --bs-btn-hover-bg: #b6e84a;
+    --bs-btn-hover-border-color: #b6e84a;
+    --bs-btn-hover-color: var(--sp-tinta);
+    --bs-btn-active-bg: #a8dc3a;
+    --bs-btn-active-border-color: #a8dc3a;
+    --bs-btn-active-color: var(--sp-tinta);
+}
+
+.btn-contorno-claro {
+    --bs-btn-color: #ffffff;
+    --bs-btn-border-color: rgba(255, 255, 255, .55);
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
+    --bs-btn-hover-color: var(--sp-tinta);
+    --bs-btn-active-bg: #ffffff;
+    --bs-btn-active-color: var(--sp-tinta);
+}
+
+/* ---------- Menu ---------- */
+.navbar {
+    background-color: rgba(255, 255, 255, .92) !important;
+    backdrop-filter: blur(8px);
+}
+
+.navbar-brand {
+    font-family: var(--sp-fonte-titulo);
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
 }
 
 .navbar-nav .nav-link {
-    padding-top: .625rem;
-    padding-bottom: .625rem;
+    padding: .6rem .9rem !important;
+    border-radius: 999px;
+    color: var(--sp-tinta);
+    font-weight: 500;
+}
+
+.navbar-nav .nav-link:hover {
+    color: var(--sp-azul);
+}
+
+.navbar-nav .nav-link.active {
+    background-color: var(--sp-azul-claro);
+    color: var(--sp-azul-escuro);
+    font-weight: 700;
 }
 
 .navbar-toggler {
     padding: .5rem .75rem;
+    border-radius: 12px;
 }
 
+/* ---------- Formulários ---------- */
 .form-control,
 .form-select {
-    padding-top: .625rem;
-    padding-bottom: .625rem;
+    padding-top: .7rem;
+    padding-bottom: .7rem;
+    border-color: var(--sp-borda-campo);
+    border-radius: var(--sp-raio-campo);
 }
 
-/* Página atual no menu */
-.navbar-nav .nav-link.active {
-    color: var(--sp-azul);
-    font-weight: bold;
+.form-label {
+    font-weight: 600;
 }
 
-/* Foco bem visível para quem navega pelo teclado (Tab) */
-a:focus-visible,
-.btn:focus-visible,
-.nav-link:focus-visible,
-.navbar-toggler:focus,
-.form-control:focus,
-.form-select:focus {
-    outline: 3px solid #000000;
-    outline-offset: 2px;
-    box-shadow: none;
+.form-text {
+    color: var(--sp-texto-2);
 }
 
-/* Ao clicar num link com #, a seção não fica escondida atrás do menu fixo */
-section[id] {
-    scroll-margin-top: 70px;
+legend {
+    font-family: var(--sp-fonte-titulo);
 }
 
-/* Aviso "carregando" do formulário: começa escondido */
-#carregando {
-    display: none;
-}
-
-/* ===== Refinamento visual (v3) ===== */
-
-/* Texto de apoio um pouco maior e confortável de ler */
-.texto-apoio {
-    font-size: 1.0625rem;
-    max-width: 640px;
-}
-
-/* Rótulo pequeno em caixa alta (ex.: "PASSO 1", números dos cartões) */
-.rotulo {
-    font-size: .8125rem;
-    font-weight: bold;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: #495057;
-}
-
-/* Cartões de número do painel e do detalhe: faixa azul à esquerda */
-.card-numero {
-    border-left: 4px solid var(--sp-azul);
-}
-
-.card-numero .numero {
-    font-size: 1.75rem;
-    font-weight: bold;
-    line-height: 1.2;
-    margin-bottom: 0;
-}
-
-/* Barra de acerto (decorativa; o número em texto fica sempre ao lado) */
-.barra-acerto {
-    display: inline-block;
-    width: 72px;
-    height: 8px;
-    background-color: #dee2e6;
-    vertical-align: middle;
-    margin-left: 8px;
-}
-
-.barra-acerto span {
-    display: block;
-    height: 100%;
-}
-
-.barra-revisar { background-color: #b02a37; }
-.barra-atencao { background-color: #997404; }
-.barra-em_dia  { background-color: #146c43; }
-
-/* Selos de situação com ícone */
-.badge {
-    font-size: .8125rem;
-    padding: .4em .6em;
-}
-
-/* Botões de sugestão do catálogo de matérias */
-.sugestao {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: .5rem .75rem;
-    margin: 0 .5rem .5rem 0;
-    border: 1px solid var(--sp-borda);
-    background-color: #ffffff;
-    color: #212529;
-    text-decoration: none;
-}
-
-.sugestao:hover {
-    border-color: var(--sp-azul);
-    color: var(--sp-azul);
-}
-
-.sugestao.ja-tem {
-    background-color: var(--sp-fundo);
-    color: #495057;
-    pointer-events: none;
-}
-
-/* Áreas do catálogo (details/summary) */
-.area-catalogo summary {
-    min-height: 44px;
-    padding: .625rem 0;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.area-catalogo + .area-catalogo {
-    border-top: 1px solid var(--sp-borda);
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-width: 2px;
 }
 
 /* Campo com botão ao lado (mostrar senha) */
 .campo-com-botao {
     display: flex;
+    gap: 8px;
 }
 
 .campo-com-botao .form-control {
@@ -218,35 +402,246 @@ section[id] {
 }
 
 .campo-com-botao .btn {
-    border-left: 0;
+    border-radius: var(--sp-raio-campo);
     white-space: nowrap;
 }
 
 /* Botões rápidos de data (Hoje / Ontem) */
+.atalhos-data .btn {
+    transition: none;
+}
+
 .atalhos-data .btn[aria-pressed="true"] {
     background-color: var(--sp-azul);
     border-color: var(--sp-azul);
     color: #ffffff;
 }
 
-/* Tempo calculado ao vivo embaixo de horas + minutos */
 #tempo-total {
-    font-weight: bold;
+    font-weight: 600;
 }
 
-/* Campo com erro: borda vermelha mais grossa */
-.form-control.is-invalid,
-.form-select.is-invalid {
-    border-width: 2px;
+/* Aviso "Salvando..." começa escondido */
+#carregando {
+    display: none;
 }
 
-/* Zona de perigo (excluir matéria) */
+/* ---------- Selos, barras e filtros ---------- */
+.badge {
+    font-size: .8rem;
+    font-weight: 700;
+    padding: .45em .8em;
+    border-radius: 999px;
+}
+
+.barra-acerto {
+    display: inline-block;
+    width: 80px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: #E3E6EF;
+    vertical-align: middle;
+    margin-left: 8px;
+    overflow: hidden;
+}
+
+.barra-acerto.larga {
+    display: block;
+    width: 100%;
+    margin: 8px 0 0;
+}
+
+.barra-acerto span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+.barra-revisar { background-color: #c42b3c; }
+.barra-atencao { background-color: #b08304; }
+.barra-em_dia  { background-color: #18864f; }
+
+/* Filtros em pílula (Minhas matérias) */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: .5rem 1rem;
+    border: 1px solid var(--sp-borda-campo);
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: var(--sp-tinta);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.filtro:hover {
+    border-color: var(--sp-azul);
+    color: var(--sp-azul);
+}
+
+.filtro[aria-current="page"] {
+    background-color: var(--sp-tinta);
+    border-color: var(--sp-tinta);
+    color: #ffffff;
+}
+
+.filtro .contador {
+    font-size: .8rem;
+    opacity: .8;
+}
+
+/* Bolinhas dos dias da semana (painel) */
+.dias-semana {
+    display: flex;
+    gap: 6px;
+}
+
+.dia {
+    flex: 1;
+    text-align: center;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--sp-texto-escuro-2);
+}
+
+.dia::before {
+    content: "";
+    display: block;
+    height: 28px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    background-color: var(--sp-tinta-2);
+    border: 1px solid #2A3150;
+}
+
+.dia.estudou::before {
+    background-color: var(--sp-lima);
+    border-color: var(--sp-lima);
+}
+
+/* ---------- Catálogo de matérias ---------- */
+.sugestao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .5rem .95rem;
+    margin: 0 .5rem .5rem 0;
+    border: 1px solid var(--sp-borda-campo);
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: var(--sp-tinta);
+    text-decoration: none;
+}
+
+.sugestao:hover {
+    border-color: var(--sp-azul);
+    background-color: var(--sp-azul-claro);
+    color: var(--sp-azul-escuro);
+}
+
+.sugestao.ja-tem {
+    background-color: var(--sp-fundo);
+    border-style: dashed;
+    color: var(--sp-texto-2);
+    pointer-events: none;
+}
+
+.area-catalogo summary {
+    min-height: 44px;
+    padding: .7rem 0;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.area-catalogo + .area-catalogo {
+    border-top: 1px solid var(--sp-borda);
+}
+
+/* ---------- Tabelas ---------- */
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table > thead th {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--sp-texto-2);
+    background-color: var(--sp-fundo);
+}
+
+.table-bordered > :not(caption) > * > * {
+    border-color: var(--sp-borda);
+}
+
+/* ---------- Outros ---------- */
 .zona-perigo {
     border: 1px solid #f1aeb5;
+    border-radius: var(--sp-raio);
     background-color: #ffffff;
 }
 
-/* Botão do formulário inline sem margem extra */
+.alert {
+    border-radius: 14px;
+}
+
+.breadcrumb {
+    font-size: .95rem;
+}
+
+/* Mock do painel na página inicial (ilustração feita em HTML) */
+.mock {
+    border-radius: 24px;
+    background-color: var(--sp-tinta-2);
+    border: 1px solid #2A3150;
+    padding: 20px;
+}
+
+.mock .card {
+    border-radius: 16px;
+}
+
+/* ---------- Acessibilidade ---------- */
+
+/* Foco bem visível para quem navega pelo teclado (Tab) */
+a:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.filtro:focus-visible,
+.sugestao:focus-visible,
+summary:focus-visible,
+.navbar-toggler:focus,
+.form-control:focus,
+.form-select:focus {
+    outline: 3px solid var(--sp-tinta);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Em fundo escuro o contorno de foco fica verde-limão */
+.bloco-escuro a:focus-visible,
+.bloco-escuro .btn:focus-visible,
+.card-escuro a:focus-visible,
+.card-escuro .btn:focus-visible,
+footer a:focus-visible {
+    outline-color: var(--sp-lima);
+}
+
+/* Ao clicar num link com #, a seção não fica escondida atrás do menu fixo */
+section[id],
+[id="nome"] {
+    scroll-margin-top: 90px;
+}
+
 form.d-inline {
     display: inline;
 }
@@ -257,9 +652,8 @@ form.d-inline {
         transition: none !important;
         animation: none !important;
     }
-}
 
-/* Botões Hoje/Ontem trocam de cor na hora (sem animação) */
-.atalhos-data .btn {
-    transition: none;
+    .card-link:hover {
+        transform: none;
+    }
 }

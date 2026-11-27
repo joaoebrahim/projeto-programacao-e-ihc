@@ -193,3 +193,64 @@ Princípios usados: **frases curtas**, **falar com o aluno (você)**, **dizer a 
 - **Teste automático com o cliente de testes do Flask (40 verificações)**, cobrindo: cadastro que já entra, senha destacada, catálogo e pré-preenchimento, matéria repetida, matéria fora do catálogo, menu condicional, horas/minutos, data futura, acertos maior que feitos, aviso com data, situação Sem exercícios, ordem do painel, pior assunto, editar estudo, autorização (404 para dados de outro aluno), excluir na tela de edição, botão demo e login errado.
 - **Teste no navegador (Chromium)**: mostrar senha, aviso ao vivo das senhas, clique numa sugestão do catálogo, botões Hoje/Ontem, total do tempo por extenso e estado "Salvando...", sem erros de JavaScript no console.
 - **Conferência visual** no notebook (1280 px) e no celular (390 px).
+
+---
+
+## 7. Versão 4 — Painel × Matérias sem redundância e novo design (AV3)
+
+### 7.1 O problema: as duas telas mostravam a mesma coisa
+
+Na versão 3, o **Painel** tinha uma tabela "O que revisar" (matéria, situação, acerto, pior assunto, prova) e a página **Minhas matérias** tinha outra tabela quase igual (matéria, situação, acerto, tempo, prova). As duas tinham também a mesma legenda. O aluno via a mesma informação duas vezes e não ficava claro **para que serve cada tela**.
+
+Na IHC isso fere três heurísticas de Nielsen:
+
+| Heurística | Por quê |
+|------------|---------|
+| **H8 — Design estético e minimalista** | Informação repetida compete com a informação nova e aumenta a carga de leitura. |
+| **H4 — Consistência** | A mesma tabela em dois lugares, com colunas um pouco diferentes, gera a dúvida "qual das duas está certa?". |
+| **H6 — Reconhecer em vez de lembrar** | Sem um objetivo claro por tela, o aluno precisa lembrar onde está cada coisa. |
+
+### 7.2 A solução: uma pergunta por tela
+
+| Tela | Pergunta que responde | O que mostra (e só isso) |
+|------|----------------------|--------------------------|
+| **Painel** | "O que eu faço agora?" | Próxima prova (contagem regressiva + botão "Estudar para essa prova"), últimos 7 dias, acerto geral, **Foco de agora** (no máximo 3 matérias, com o pior assunto e o botão Registrar estudo), **Seu plano** (quantas matérias em cada situação, com link para Matérias filtrada) e **Últimos estudos**. |
+| **Minhas matérias** | "Como está cada matéria do meu plano?" | **Todas** as matérias em cartões, **filtros por situação** com contadores (Todas 5 · Revisar 1 · Atenção 1…), a legenda das situações e o botão Adicionar matéria. |
+| **Detalhe da matéria** | "O que eu já estudei nessa matéria?" | Resumo da matéria, dica "Por onde começar" e o histórico de estudos (editar/excluir). |
+
+O fluxo entre elas ficou em funil: o **Painel** aponta o foco → **Seu plano** leva para **Matérias** já filtrada (ex.: só "Revisar") → o cartão leva ao **Detalhe** → **Registrar estudo** → volta ao Detalhe atualizado. Cada passo aprofunda, nenhum repete.
+
+**Verificação:** o teste automático confere que o Painel não tem mais tabela nem legenda, e que o filtro de Matérias funciona (e ignora valores inválidos na URL).
+
+### 7.3 Novo design (inspirado em apresentações de identidade de marca)
+
+| Elemento | Decisão | Motivo (IHC/WCAG) |
+|----------|---------|-------------------|
+| **Tipografia** | Títulos em **Space Grotesk** (grande, espaçamento apertado) e texto em **Inter**, carregadas do Google Fonts. | Hierarquia visual forte: o olho acha primeiro o título e o número importante (H8). Inter é muito legível em telas pequenas. |
+| **Cores** | Tinta `#0B1020` (blocos escuros), azul `#3048E8` (ações), verde-limão `#C8F560` (destaque) e fundo `#F4F5FA`. | Contrastes conferidos: azul no branco 6,5:1, tinta no limão 15:1, texto secundário 5,9:1, borda de campo 3,7:1 (mínimo 3:1 para componentes, WCAG 1.4.11). O limão **nunca** recebe texto branco. |
+| **Cartões "bento"** | Cartões arredondados (20 px) em grade, cada um com uma informação. | Agrupa o que é relacionado (proximidade, Gestalt) e cria pontos de leitura claros. |
+| **Cartão de destaque** | A próxima prova fica num cartão verde-limão com o número de dias gigante. | É a informação mais urgente; o destaque de cor e tamanho mostra a prioridade sem precisar ler tudo (H1). |
+| **Seções numeradas** | "01 Foco de agora · 02 Seu plano · 03 Últimos estudos". | Mostram a ordem de leitura e de prioridade. |
+| **Etiquetas em pílula e filtros** | Selos de situação, filtros e sugestões do catálogo em formato de pílula com 44 px de altura. | Área de toque confortável (WCAG 2.5.5) e aparência de "botão" deixa claro que dá para clicar. |
+| **Bolinhas dos 7 dias** | Quadradinhos verdes nos dias em que o aluno estudou. | Feedback visual imediato de constância. É decorativo (`aria-hidden`); o mesmo dado está em texto ("3 estudo(s) em 3 de 7 dias"). |
+| **Cartão inteiro clicável** | Em Matérias o cartão todo leva ao detalhe (o link real fica no título). | Alvo grande (lei de Fitts) e leitor de tela continua lendo só o nome da matéria como link. |
+| **Foco no teclado** | Contorno de 3 px escuro nas áreas claras e **verde-limão** nas áreas escuras. | O foco fica visível em qualquer fundo (WCAG 2.4.7). |
+| **Movimento** | Cartões sobem 2 px ao passar o mouse; tudo desligado com `prefers-reduced-motion`. | Feedback sutil sem incomodar quem prefere menos movimento. |
+| **Logo** | Quadrado azul arredondado com o ✓ em verde-limão. | Mesma paleta do site. |
+
+### 7.4 Nova copy (mais chamativa)
+
+| Onde | Antes (v3) | Agora (v4) |
+|------|-----------|------------|
+| Título do Início | Saiba o que revisar antes da prova | **Pare de estudar no escuro.** |
+| Subtítulo | Monte o seu plano… e veja, em palavras simples… | Anote o que estudou em menos de um minuto. O StudyPlan mostra qual matéria e qual assunto estão te derrubando, **antes da prova**, não depois da nota. |
+| Botão principal | Criar minha conta grátis | **Começar grátis agora →** |
+| Como funciona | Como funciona | **Três passos. Um minuto por dia.** "Sem planilha, sem fórmula, sem caderno perdido. Você anota, o StudyPlan calcula." |
+| Números do produto | — | **153** matérias prontas · **< 1 min** para registrar · **R$ 0** sem anúncios · **AA** acessível (fatos reais do produto, sem números inventados de usuários) |
+| Chamada final | — | **A próxima prova já tem data. E o seu plano?** |
+| Criar conta (painel lateral) | — | **Seu próximo 10 começa com um plano.** |
+| Entrar | Acesse o seu plano de estudos. | Seu plano está te esperando. / **Bom te ver de volta. Bora estudar?** |
+| Painel | Veja onde você está bem e o que estudar agora. | "Você tem 3 matéria(s) pedindo atenção. Comece pela primeira." / "Tudo em dia. Continue no ritmo!" |
+| Próxima prova | 07/12/2026 · faltam 10 dias | **10 dias para a prova** + botão **Estudar para essa prova** |
+
+A página inicial ficou **curta**: abertura (com uma ilustração do painel feita em HTML), "Como funciona" em grade e uma chamada final.

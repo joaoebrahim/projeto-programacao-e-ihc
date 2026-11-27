@@ -13,7 +13,7 @@ mas o aluno pode adicionar qualquer outra digitando o nome.
 
 - **Backend:** Python + Flask 3 (rotas, sessão, validação)
 - **Banco de dados:** SQLite com o módulo nativo `sqlite3` (sem ORM)
-- **Frontend:** templates Jinja2 + Bootstrap 5 e Bootstrap Icons (CDN) + CSS próprio
+- **Frontend:** templates Jinja2 + Bootstrap 5 e Bootstrap Icons (CDN) + CSS próprio (design system em `static/css/style.css`, fontes Space Grotesk e Inter)
 - **Autenticação:** `session` do Flask (cookie assinado), senha com hash (Werkzeug), token CSRF
 - **Configuração:** `.env` com python-dotenv
 
@@ -42,9 +42,10 @@ Para começar do zero, pare o servidor e apague o arquivo `studyplan.db`.
 | Área | O que faz |
 |---|---|
 | Conta | Criar conta (já entra direto), entrar, sair, ver o perfil e ver um exemplo pronto |
-| Matérias | Catálogo com 153 matérias em 9 áreas ou qualquer nome; listar, editar e excluir |
+| Matérias | Catálogo com 153 matérias em 9 áreas ou qualquer nome; editar e excluir |
 | Estudos | Registrar (horas + minutos, atalhos Hoje/Ontem), editar e excluir |
-| Painel | Próxima prova com dias restantes, acerto, tempo e "O que revisar" com o pior assunto |
+| Painel | "O que faço agora?": contagem regressiva da prova, últimos 7 dias, foco de agora (3 matérias com o pior assunto) e últimos estudos |
+| Minhas matérias | "Como está cada matéria?": cartões com filtro por situação |
 | Segurança | Cada aluno só vê os próprios dados; páginas internas exigem login |
 
 ## Páginas

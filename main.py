@@ -253,6 +253,12 @@ def dias_ate(valor):
     return f'faltam {dias} dias'
 
 
+@app.template_filter('dias_restantes')
+def dias_restantes(valor):
+    """Número de dias até uma data (negativo se já passou)."""
+    return (datetime.strptime(valor[:10], '%Y-%m-%d').date() - date.today()).days
+
+
 def calcular_acerto(exercicios, acertos):
     if not exercicios:
         return 0
@@ -479,7 +485,19 @@ def perfil():
 @app.get("/materias")
 @login_obrigatorio
 def minhas_materias():
-    return render_template("materias.html", materias=buscar_materias(usuario_logado()['id']))
+    """Visão completa do plano: todas as matérias, com filtro por situação.
+
+    (O Painel mostra só o que fazer agora; aqui o aluno vê e gerencia tudo.)
+    """
+    materias = buscar_materias(usuario_logado()['id'])
+    contagem = {s: sum(1 for m in materias if m['situacao'] == s) for s in SITUACOES}
+
+    filtro = request.args.get('situacao', '')
+    if filtro not in SITUACOES:
+        filtro = ''  # valor desconhecido na URL = mostrar todas
+    visiveis = [m for m in materias if not filtro or m['situacao'] == filtro]
+    return render_template("materias.html", materias=visiveis, total=len(materias),
+                           contagem=contagem, filtro=filtro)
 
 
 def validar_materia(materia_id=None):
@@ -750,19 +768,51 @@ def painel():
     futuras = [m for m in materias if m['data_prova'] and m['data_prova'] >= hoje]
     proxima = min(futuras, key=lambda m: m['data_prova']) if futuras else None
 
+    # Últimos 7 dias (hoje incluído): tempo, número de estudos e em quantos dias estudou
+    db = get_db()
+    usuario_id = usuario_logado()['id']
+    inicio_semana = (date.today() - timedelta(days=6)).isoformat()
+    semana = db.execute('''
+        SELECT COALESCE(SUM(minutos), 0) AS minutos, COUNT(*) AS estudos,
+               COUNT(DISTINCT data) AS dias
+        FROM estudos WHERE usuario_id = ? AND data >= ?''', (usuario_id, inicio_semana)).fetchone()
+
+    # Bolinhas dos 7 dias: quais dias o aluno estudou
+    datas_com_estudo = {linha['data'] for linha in db.execute(
+        'SELECT DISTINCT data FROM estudos WHERE usuario_id = ? AND data >= ?',
+        (usuario_id, inicio_semana))}
+    nomes_dias = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
+    dias = []
+    for i in range(6, -1, -1):
+        dia = date.today() - timedelta(days=i)
+        dias.append({'rotulo': 'hoje' if i == 0 else nomes_dias[dia.weekday()],
+                     'estudou': dia.isoformat() in datas_com_estudo})
+
     resumo = {
         'minutos': minutos,
         'acerto': calcular_acerto(exercicios, acertos) if exercicios else None,
         'proxima': proxima,
-        'em_dia': sum(1 for m in materias if m['situacao'] == 'em_dia'),
+        'contagem': {s: sum(1 for m in materias if m['situacao'] == s) for s in SITUACOES},
+        'semana': dict(semana),
+        'dias': dias,
     }
 
-    # "O que revisar": tudo que não está em dia, do mais urgente para o menos urgente;
-    # dentro da mesma situação, a prova mais próxima vem primeiro.
-    revisar = sorted(
+    # "Foco de agora": no máximo 3 matérias que não estão em dia, da mais urgente
+    # para a menos urgente; dentro da mesma situação, a prova mais próxima vem primeiro.
+    pendentes = sorted(
         [m for m in materias if m['situacao'] != 'em_dia'],
         key=lambda m: (SITUACOES.index(m['situacao']), m['data_prova'] or '9999'))
-    return render_template("painel.html", materias=materias, revisar=revisar, resumo=resumo)
+
+    # Últimos estudos registrados (de qualquer matéria), para o aluno ver o que fez
+    recentes = db.execute('''
+        SELECT e.id, e.data, e.assunto, e.minutos, e.exercicios, e.acertos,
+               m.id AS materia_id, m.nome AS materia
+        FROM estudos e JOIN materias m ON m.id = e.materia_id
+        WHERE e.usuario_id = ?
+        ORDER BY e.data DESC, e.id DESC LIMIT 4''', (usuario_id,)).fetchall()
+
+    return render_template("painel.html", materias=materias, foco=pendentes[:3],
+                           mais_pendentes=len(pendentes) - 3, resumo=resumo, recentes=recentes)
 
 
 # ============================================================

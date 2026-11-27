@@ -1,6 +1,6 @@
 # Documento de Requisitos de Produto (PRD) — StudyPlan
 
-**Versão:** 3.0 (refinamento após a pesquisa de usabilidade — ver `docs/analise-funcionalidades.md`)
+**Versão:** 4.0 (novo design e Painel × Matérias sem redundância — ver `docs/analise-funcionalidades.md`, seção 7)
 **Data:** 27 de novembro de 2026
 **Arquivo:** `docs/prd/studyplan-prd-2026-11-27.md`
 **Autor:** João Ebrahim
@@ -80,7 +80,8 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 
 | ID | Requisito | Prioridade | Status |
 |----|-----------|------------|--------|
-| MAT-01 | **Listar** as matérias do aluno com professor, prova, tempo, acerto e situação (`/materias`). | Alta | Feito |
+| MAT-01 | **Listar** as matérias do aluno em cartões com professor, prova, tempo, acerto e situação (`/materias`). | Alta | Feito |
+| MAT-10 | **Filtrar** a lista por situação (`/materias?situacao=revisar`), com o número de matérias em cada filtro. | Média | Feito (v4) |
 | MAT-02 | **Adicionar** matéria ao plano: nome (obrigatório), professor e data da prova (opcionais). | Alta | Feito |
 | MAT-08 | **Catálogo** com 153 matérias em 9 áreas (`catalogo.py`): sugestões enquanto digita e escolha por área; qualquer outro nome também é aceito. | Alta | Feito (v3) |
 | MAT-09 | Não deixar o mesmo aluno ter duas matérias com o mesmo nome (sem diferenciar maiúsculas); o catálogo marca as que já estão no plano. | Média | Feito (v3) |
@@ -109,8 +110,11 @@ O foco técnico é praticar arquitetura cliente-servidor, rotas HTTP, templates 
 | PAI-01 | Mostrar tempo total estudado, acerto geral e próxima prova (a mais próxima a partir de hoje). | Alta | Feito |
 | PAI-02 | Tabela "O que revisar" com matérias abaixo de 80% de acerto ou sem registros. | Alta | Feito |
 | PAI-03 | Primeiro acesso (sem matérias) mostra um guia em 3 passos. | Média | Feito |
-| PAI-04 | "O que revisar" ordenado por urgência, com o **pior assunto** de cada matéria e os dias até a prova. | Alta | Feito (v3) |
-| PAI-05 | Legenda "O que significa cada situação?" no Painel e em Matérias. | Média | Feito (v3) |
+| PAI-04 | **Foco de agora**: até 3 matérias mais urgentes, cada uma com o pior assunto, os dias até a prova e o botão Registrar estudo. | Alta | Feito (v4) |
+| PAI-06 | **Últimos 7 dias**: tempo estudado, número de estudos e em quais dias o aluno estudou. | Média | Feito (v4) |
+| PAI-07 | **Seu plano** (quantas matérias em cada situação, com atalho para Matérias filtrada) e **Últimos estudos** (4 mais recentes). | Média | Feito (v4) |
+| PAI-08 | O Painel **não repete** a lista completa de matérias nem a legenda (ficam em Matérias). | Alta | Feito (v4) |
+| PAI-05 | Legenda "O que significa cada situação?" em Minhas matérias. | Média | Feito (v4) |
 
 ### 4.7 Regras de negócio
 

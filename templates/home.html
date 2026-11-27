@@ -1,138 +1,161 @@
 {% extends 'base.html' %}
 
-{% block title %}StudyPlan · Saiba o que revisar antes da prova{% endblock %}
+{% block title %}StudyPlan · Pare de estudar no escuro{% endblock %}
 
 {% block content %}
-<!-- Apresentação -->
-<section class="topo py-5">
-    <div class="container py-lg-4">
-        <p class="rotulo text-white mb-2">Gratuito e de código aberto</p>
-        <h1 class="fw-bold display-6 mb-3">Saiba o que revisar antes da prova</h1>
-        <p class="texto-apoio mb-4">
-            Monte o seu plano com as matérias do semestre, anote cada estudo em menos de um minuto
-            e veja, em palavras simples, onde você está bem e onde precisa estudar de novo.
-        </p>
-        <div class="d-flex flex-column flex-sm-row gap-2">
-            {% if usuario %}
-            <a href="{{ url_for('painel') }}" class="btn btn-light px-4">Ir para o meu painel</a>
-            {% else %}
-            <a href="{{ url_for('cadastro') }}" class="btn btn-light px-4">Criar minha conta grátis</a>
-            <form action="{{ url_for('entrar_demo') }}" method="post">
-                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-outline-light px-4 w-100">Ver um exemplo pronto</button>
-            </form>
-            {% endif %}
+<!-- 1. Abertura -->
+<section class="bloco-escuro fundo-grade py-5">
+    <div class="container py-lg-5">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <p class="mb-4"><span class="etiqueta etiqueta-lima">Grátis · Código aberto</span></p>
+                <h1 class="titulo-display mb-4">Pare de estudar no <span class="marca-texto">escuro</span>.</h1>
+                <p class="texto-apoio text-body-secondary mb-4">
+                    Anote o que estudou em menos de um minuto. O StudyPlan mostra qual matéria
+                    e qual assunto estão te derrubando, <strong class="text-white">antes da prova</strong>, não depois da nota.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-2 mb-4">
+                    {% if usuario %}
+                    <a href="{{ url_for('painel') }}" class="btn btn-lima btn-lg">Ir para o meu painel <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    {% else %}
+                    <a href="{{ url_for('cadastro') }}" class="btn btn-lima btn-lg">Começar grátis agora <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    <form action="{{ url_for('entrar_demo') }}" method="post">
+                        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-contorno-claro btn-lg w-100">Ver um exemplo pronto</button>
+                    </form>
+                    {% endif %}
+                </div>
+                <p class="small text-body-secondary mb-0">
+                    Para universitários, quem trabalha e estuda, concursos e ENEM.
+                </p>
+            </div>
+
+            <!-- Ilustração: um pedaço do painel, feito em HTML (decorativa para leitor de tela) -->
+            <div class="col-lg-6" aria-hidden="true">
+                <div class="mock">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="card card-lima p-3 h-100">
+                                <p class="rotulo mb-1" style="color: var(--sp-tinta);">Próxima prova</p>
+                                <p class="numero-gigante mb-0">10</p>
+                                <p class="fw-semibold mb-0">dias · Estatística</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card p-3 h-100">
+                                <p class="rotulo mb-2">Esta semana</p>
+                                <p class="numero mb-1">4 h 30</p>
+                                <p class="small text-body-secondary mb-0">em 4 de 7 dias</p>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="card p-3">
+                                <p class="rotulo mb-2">Foco de agora</p>
+                                <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+                                    <div>
+                                        <p class="fw-bold mb-0">Probabilidade e Estatística</p>
+                                        <p class="small text-body-secondary mb-0">Pior assunto: Variância · 8 de 14</p>
+                                    </div>
+                                    <span class="badge bg-danger-subtle text-danger-emphasis"><i class="bi bi-exclamation-octagon"></i> Revisar</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center gap-2 pt-2">
+                                    <div>
+                                        <p class="fw-bold mb-0">Lab. de Programação III</p>
+                                        <p class="small text-body-secondary mb-0">Pior assunto: Rotas no Flask · 7 de 10</p>
+                                    </div>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> Atenção</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- Como funciona -->
+<!-- 2. Como funciona (bento) -->
 <section id="como-funciona" class="py-5">
-    <div class="container">
-        <h2 class="titulo-secao fw-bold">Como funciona</h2>
+    <div class="container py-lg-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <p class="mb-2"><span class="etiqueta">Como funciona</span></p>
+                <h2 class="titulo-display fs-1 mb-0">Três passos. Um minuto por dia.</h2>
+            </div>
+            <p class="text-body-secondary mb-0" style="max-width: 380px;">
+                Sem planilha, sem fórmula, sem caderno perdido. Você anota, o StudyPlan calcula.
+            </p>
+        </div>
 
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100 p-4">
-                    <p class="rotulo text-primary mb-2">Passo 1</p>
-                    <h3 class="fw-bold">Monte o seu plano</h3>
-                    <p class="mb-0">Escolha as matérias numa lista com mais de 150 opções, de Cálculo a Direito
-                        Civil, ou digite qualquer outra. Coloque a data da prova.</p>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <div class="card p-4 h-100">
+                    <p class="ordem mb-3">01</p>
+                    <h3>Monte o seu plano em segundos</h3>
+                    <p class="text-body-secondary mb-0">Escolha entre <strong>153 matérias prontas</strong>, de Cálculo a Direito Civil,
+                        ou digite qualquer outra. Coloque a data da prova.</p>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card h-100 p-4">
-                    <p class="rotulo text-primary mb-2">Passo 2</p>
-                    <h3 class="fw-bold">Anote cada estudo</h3>
-                    <p class="mb-0">Quanto tempo estudou, qual assunto e, se fez exercícios, quantos acertou.
-                        Leva menos de um minuto.</p>
+            <div class="col-md-6 col-lg-4">
+                <div class="card p-4 h-100">
+                    <p class="ordem mb-3">02</p>
+                    <h3>Anote cada estudo</h3>
+                    <p class="text-body-secondary mb-0">Assunto, tempo e quantos exercícios você acertou.
+                        Atalhos de <strong>Hoje</strong> e <strong>Ontem</strong> deixam tudo mais rápido.</p>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card h-100 p-4">
-                    <p class="rotulo text-primary mb-2">Passo 3</p>
-                    <h3 class="fw-bold">Veja onde focar</h3>
-                    <p class="mb-0">O painel mostra a próxima prova, as matérias que precisam de revisão e
-                        o assunto em que você mais errou.</p>
+            <div class="col-md-12 col-lg-4">
+                <div class="card card-azul p-4 h-100">
+                    <p class="ordem mb-3 text-white">03</p>
+                    <h3>Saiba exatamente onde focar</h3>
+                    <p class="mb-0">O painel aponta a matéria mais urgente e o assunto em que você mais errou.
+                        Você estuda o que importa.</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card p-4 h-100">
+                    <p class="numero mb-1">153</p>
+                    <p class="text-body-secondary mb-0">matérias prontas para escolher</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card p-4 h-100">
+                    <p class="numero mb-1">&lt; 1 min</p>
+                    <p class="text-body-secondary mb-0">para registrar um estudo</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card p-4 h-100">
+                    <p class="numero mb-1">R$ 0</p>
+                    <p class="text-body-secondary mb-0">sem anúncios e sem plano pago</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card p-4 h-100">
+                    <p class="numero mb-1">AA</p>
+                    <p class="text-body-secondary mb-0">acessível (WCAG 2.1), no celular e no PC</p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Exemplo de resultado -->
-<section id="exemplo" class="py-5 bg-white border-top border-bottom">
+<!-- 3. Chamada final -->
+{% if not usuario %}
+<section class="pb-2">
     <div class="container">
-        <h2 class="titulo-secao fw-bold">O que você vai ver no painel</h2>
-        <p class="text-body-secondary">Um exemplo depois de duas semanas registrando os estudos.</p>
-
-        <div class="table-responsive">
-            <table class="table table-bordered align-middle">
-                <caption class="caption-top">Exemplo: o que revisar</caption>
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">Matéria</th>
-                        <th scope="col">Acerto</th>
-                        <th scope="col">Situação</th>
-                        <th scope="col" class="d-none d-md-table-cell">Pior assunto</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Probabilidade e Estatística</td>
-                        <td>58%</td>
-                        <td><span class="badge text-wrap bg-danger-subtle text-danger-emphasis"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Revisar</span></td>
-                        <td class="d-none d-md-table-cell">Variância · 8 de 14</td>
-                    </tr>
-                    <tr>
-                        <td>Laboratório de Programação III</td>
-                        <td>72%</td>
-                        <td><span class="badge text-wrap bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Atenção</span></td>
-                        <td class="d-none d-md-table-cell">Rotas no Flask · 7 de 10</td>
-                    </tr>
-                    <tr>
-                        <td>Arquitetura de Computadores</td>
-                        <td>84%</td>
-                        <td><span class="badge text-wrap bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle" aria-hidden="true"></i> Em dia</span></td>
-                        <td class="d-none d-md-table-cell">—</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
-
-<!-- Para quem é -->
-<section class="py-5">
-    <div class="container">
-        <h2 class="titulo-secao fw-bold">Para quem é</h2>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <h3 class="fs-5 fw-bold"><i class="bi bi-mortarboard text-primary" aria-hidden="true"></i> Universitários</h3>
-                <p class="mb-0">Para acompanhar várias matérias ao mesmo tempo e não deixar tudo para a véspera.</p>
-            </div>
-            <div class="col-md-4">
-                <h3 class="fs-5 fw-bold"><i class="bi bi-briefcase text-primary" aria-hidden="true"></i> Quem trabalha e estuda</h3>
-                <p class="mb-0">Para aproveitar bem os poucos minutos livres, sabendo exatamente o que estudar.</p>
-            </div>
-            <div class="col-md-4">
-                <h3 class="fs-5 fw-bold"><i class="bi bi-journal-check text-primary" aria-hidden="true"></i> Concursos e ENEM</h3>
-                <p class="mb-0">Para medir o acerto nas questões e ver em que matéria investir mais tempo.</p>
+        <div class="card card-escuro fundo-grade p-4 p-lg-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-8">
+                    <h2 class="titulo-display fs-1 mb-2">A próxima prova já tem data. <span class="marca-texto">E o seu plano?</span></h2>
+                    <p class="text-body-secondary mb-0">Crie a conta e veja o seu primeiro resultado hoje.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('cadastro') }}" class="btn btn-lima btn-lg">Criar minha conta grátis</a>
+                </div>
             </div>
         </div>
     </div>
 </section>
-
-<!-- Código aberto -->
-<section class="py-5 bg-white border-top">
-    <div class="container">
-        <h2 class="titulo-secao fw-bold">Código aberto</h2>
-        <p class="texto-apoio">
-            O código do StudyPlan é público no GitHub. Qualquer pessoa pode usar, estudar e sugerir melhorias.
-        </p>
-        <a href="https://github.com/joaoebrahim/projeto-programacao-e-ihc" class="btn btn-outline-primary">
-            <i class="bi bi-github" aria-hidden="true"></i> Ver o código no GitHub
-        </a>
-    </div>
-</section>
+{% endif %}
 {% endblock %}
