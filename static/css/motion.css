@@ -1,0 +1,203 @@
+/* =========================================================
+   Motion da página inicial (teste)
+
+   Regras de IHC/acessibilidade seguidas:
+   - Os estados "escondidos" só existem quando o JS adiciona a classe
+     .motion no <html>. Sem JavaScript, ou com "reduzir movimento"
+     ligado no sistema, a página aparece completa e parada.
+   - Cada animação acontece UMA vez e dura menos de 1 segundo
+     (nada fica se mexendo sozinho: WCAG 2.2.2).
+   - Nada pisca (WCAG 2.3.1).
+   - O brilho que segue o mouse só reage ao próprio usuário.
+   ========================================================= */
+
+:root {
+    --ease-saida: cubic-bezier(.16, 1, .3, 1);   /* começa rápido e freia suave */
+}
+
+/* ---------- 1. Elementos que surgem (subindo + aparecendo) ---------- */
+.motion [data-revelar] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity .7s var(--ease-saida),
+        transform .8s var(--ease-saida);
+    transition-delay: var(--atraso, 0ms);
+}
+
+.motion [data-revelar].visivel {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- 2. Título: cada palavra sobe de dentro de uma "máscara" ---------- */
+.titulo-animado .palavra {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: .06em;   /* não corta a perna do "p" */
+}
+
+.titulo-animado .palavra > span {
+    display: inline-block;
+}
+
+.motion .titulo-animado .palavra > span {
+    transform: translateY(110%);
+    transition: transform .9s var(--ease-saida);
+    transition-delay: calc(var(--i) * 70ms);
+}
+
+.motion .titulo-animado.visivel .palavra > span {
+    transform: none;
+}
+
+/* Sublinhado lavanda que se desenha embaixo de "escuro" */
+.sublinhado-animado {
+    position: relative;
+    white-space: nowrap;
+}
+
+.sublinhado-animado::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: .02em;
+    height: .09em;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--sp-destaque), var(--sp-azul));
+    transform-origin: left;
+}
+
+.motion .sublinhado-animado::after {
+    transform: scaleX(0);
+    transition: transform .8s var(--ease-saida) .55s;
+}
+
+.motion .titulo-animado.visivel .sublinhado-animado::after {
+    transform: scaleX(1);
+}
+
+/* ---------- 3. Painel ilustrativo: entra com inclinação 3D e acompanha o mouse ---------- */
+.mock {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.motion .mock {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(14deg) translateY(48px) scale(.96);
+    transition:
+        opacity .8s var(--ease-saida) .25s,
+        transform 1.1s var(--ease-saida) .25s;
+}
+
+.motion .mock.visivel {
+    opacity: 1;
+    transform: perspective(1200px)
+               rotateX(var(--inclina-x, 0deg))
+               rotateY(var(--inclina-y, 0deg));
+}
+
+/* depois que entrou, a inclinação segue o mouse sem atraso grande */
+.motion .mock.visivel.pronto {
+    transition: transform .25s ease-out;
+}
+
+/* Barras de acerto do painel ilustrativo enchem da esquerda para a direita */
+.mock-barra {
+    display: block;
+    width: 140px;
+    margin: 6px 0 0;
+}
+
+.mock-barra > span {
+    width: var(--largura);
+}
+
+.motion .mock-barra > span {
+    width: 0;
+    transition: width 1.1s var(--ease-saida) 1.1s;
+}
+
+.motion .mock.visivel .mock-barra > span {
+    width: var(--largura);
+}
+
+/* ---------- 4. Brilho suave que segue o mouse na abertura ---------- */
+.holofote {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.holofote::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        600px circle at var(--mx, 70%) var(--my, 30%),
+        rgba(165, 180, 252, .16),
+        transparent 60%);
+    transition: background-position .2s;
+}
+
+/* ---------- 5. Detalhes de interação ---------- */
+.btn .seta {
+    display: inline-block;
+    transition: transform .2s var(--ease-saida);
+}
+
+.btn:hover .seta,
+.btn:focus-visible .seta {
+    transform: translateX(4px);
+}
+
+/* Cartões do "Como funciona" levantam um pouco ao passar o mouse */
+.motion #como-funciona .card {
+    transition:
+        opacity .7s var(--ease-saida),
+        transform .8s var(--ease-saida),
+        box-shadow .25s,
+        border-color .25s;
+    transition-delay: var(--atraso, 0ms), var(--atraso, 0ms), 0s, 0s;
+}
+
+.motion #como-funciona .card.visivel:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px rgba(30, 27, 75, .45);
+    border-color: var(--sp-destaque-claro);
+    transition-delay: 0s;
+}
+
+/* ---------- Segurança extra: "reduzir movimento" desliga tudo ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .motion [data-revelar],
+    .motion .titulo-animado .palavra > span,
+    .motion .mock,
+    .motion .mock-barra > span {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .motion .mock-barra > span {
+        width: var(--largura) !important;
+    }
+
+    .motion .sublinhado-animado::after {
+        transform: scaleX(1) !important;
+    }
+}
+
+/* Menu com sombra depois de rolar */
+.navbar {
+    transition: box-shadow .25s;
+}
+
+.navbar.com-sombra {
+    box-shadow: 0 8px 24px -16px rgba(30, 27, 75, .35);
+}

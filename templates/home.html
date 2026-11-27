@@ -2,59 +2,70 @@
 
 {% block title %}StudyPlan · Pare de estudar no escuro{% endblock %}
 
+{% block estilos_extra %}<link rel="stylesheet" href="/css/motion.css?v=1">{% endblock %}
+{% block scripts_extra %}<script src="/js/motion.js?v=1"></script>{% endblock %}
+
 {% block content %}
 <!-- 1. Abertura -->
-<section class="bloco-escuro fundo-grade py-5">
+<section class="bloco-escuro fundo-grade holofote py-5" data-holofote>
     <div class="container py-lg-5">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6">
-                <p class="mb-4"><span class="etiqueta etiqueta-destaque">Grátis · Código aberto</span></p>
-                <h1 class="titulo-display mb-4">Pare de estudar no <span class="marca-texto">escuro</span>.</h1>
-                <p class="texto-apoio text-body-secondary mb-4">
+                <p class="mb-4" data-revelar><span class="etiqueta etiqueta-destaque">Grátis · Código aberto</span></p>
+                {# Cada palavra num <span> para a animação de revelar (o leitor de tela lê a frase normalmente) #}
+                <h1 class="titulo-display titulo-animado mb-4" data-titulo>
+                    <span class="palavra"><span style="--i: 0">Pare</span></span>
+                    <span class="palavra"><span style="--i: 1">de</span></span>
+                    <span class="palavra"><span style="--i: 2">estudar</span></span>
+                    <span class="palavra"><span style="--i: 3">no</span></span>
+                    <span class="palavra"><span style="--i: 4"><span class="marca-texto sublinhado-animado">escuro</span>.</span></span>
+                </h1>
+                <p class="texto-apoio text-body-secondary mb-4" data-revelar style="--atraso: 450ms">
                     Anote o que estudou em menos de um minuto. O StudyPlan mostra qual matéria
                     e qual assunto estão te derrubando, <strong class="text-white">antes da prova</strong>, não depois da nota.
                 </p>
-                <div class="d-flex flex-column flex-sm-row gap-2 mb-4">
+                <div class="d-flex flex-column flex-sm-row gap-2 mb-4" data-revelar style="--atraso: 600ms">
                     {% if usuario %}
                     <a href="{{ url_for('painel') }}" class="btn btn-claro btn-lg">Ir para o meu painel <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                     {% else %}
-                    <a href="{{ url_for('cadastro') }}" class="btn btn-claro btn-lg">Começar grátis agora <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    <a href="{{ url_for('cadastro') }}" class="btn btn-claro btn-lg">Começar grátis agora <i class="bi bi-arrow-right seta" aria-hidden="true"></i></a>
                     <form action="{{ url_for('entrar_demo') }}" method="post">
                         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-contorno-claro btn-lg w-100">Ver um exemplo pronto</button>
                     </form>
                     {% endif %}
                 </div>
-                <p class="small text-body-secondary mb-0">
+                <p class="small text-body-secondary mb-0" data-revelar style="--atraso: 750ms">
                     Para qualquer pessoa que tem uma prova pela frente.
                 </p>
             </div>
 
             <!-- Ilustração: um pedaço do painel, feito em HTML (decorativa para leitor de tela) -->
             <div class="col-lg-6" aria-hidden="true">
-                <div class="mock">
+                <div class="mock" data-mock>
                     <div class="row g-3">
                         <div class="col-6">
-                            <div class="card card-destaque p-3 h-100">
+                            <div class="card card-destaque p-3 h-100" data-revelar style="--atraso: 500ms">
                                 <p class="rotulo mb-1">Próxima prova</p>
-                                <p class="numero-gigante mb-0">10</p>
+                                <p class="numero-gigante mb-0" data-contar="10" data-contar-de="30">10</p>
                                 <p class="fw-semibold mb-0">dias para a prova</p>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="card p-3 h-100">
+                            <div class="card p-3 h-100" data-revelar style="--atraso: 620ms">
                                 <p class="rotulo mb-2">Esta semana</p>
                                 <p class="numero mb-1">4 h 30</p>
                                 <p class="small text-body-secondary mb-0">em 4 de 7 dias</p>
                             </div>
                         </div>
                         <div class="col-12">
-                            <div class="card p-3">
+                            <div class="card p-3" data-revelar style="--atraso: 740ms">
                                 <p class="rotulo mb-2">Foco de agora</p>
                                 <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                                     <div>
                                         <p class="fw-bold mb-0">Matéria A</p>
                                         <p class="small text-body-secondary mb-0">Pior assunto: tema 2 · 8 de 14</p>
+                                        <span class="barra-acerto mock-barra"><span class="barra-revisar" style="--largura: 57%"></span></span>
                                     </div>
                                     <span class="badge bg-danger-subtle text-danger-emphasis"><i class="bi bi-exclamation-octagon"></i> Revisar</span>
                                 </div>
@@ -62,6 +73,7 @@
                                     <div>
                                         <p class="fw-bold mb-0">Matéria B</p>
                                         <p class="small text-body-secondary mb-0">Pior assunto: tema 5 · 7 de 10</p>
+                                        <span class="barra-acerto mock-barra"><span class="barra-atencao" style="--largura: 72%"></span></span>
                                     </div>
                                     <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> Atenção</span>
                                 </div>
@@ -77,7 +89,7 @@
 <!-- 2. Como funciona (bento) -->
 <section id="como-funciona" class="py-5">
     <div class="container py-lg-4">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4" data-revelar>
             <div>
                 <p class="mb-2"><span class="etiqueta">Como funciona</span></p>
                 <h2 class="titulo-display fs-1 mb-0">Três passos. Um minuto por dia.</h2>
@@ -89,7 +101,7 @@
 
         <div class="row g-3">
             <div class="col-md-6 col-lg-4">
-                <div class="card p-4 h-100">
+                <div class="card p-4 h-100" data-revelar style="--atraso: 0ms">
                     <p class="ordem mb-3">01</p>
                     <h3>Monte o seu plano em segundos</h3>
                     <p class="text-body-secondary mb-0">Escolha entre <strong>153 matérias prontas</strong> ou digite
@@ -97,7 +109,7 @@
                 </div>
             </div>
             <div class="col-md-6 col-lg-4">
-                <div class="card p-4 h-100">
+                <div class="card p-4 h-100" data-revelar style="--atraso: 90ms">
                     <p class="ordem mb-3">02</p>
                     <h3>Anote cada estudo</h3>
                     <p class="text-body-secondary mb-0">Assunto, tempo e quantos exercícios você acertou.
@@ -105,7 +117,7 @@
                 </div>
             </div>
             <div class="col-md-12 col-lg-4">
-                <div class="card card-azul p-4 h-100">
+                <div class="card card-azul p-4 h-100" data-revelar style="--atraso: 180ms">
                     <p class="ordem mb-3 text-white">03</p>
                     <h3>Saiba exatamente onde focar</h3>
                     <p class="mb-0">O painel aponta a matéria mais urgente e o assunto em que você mais errou.
@@ -113,25 +125,25 @@
                 </div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="card p-4 h-100">
-                    <p class="numero mb-1">153</p>
+                <div class="card p-4 h-100" data-revelar style="--atraso: 270ms">
+                    <p class="numero mb-1" data-contar="153">153</p>
                     <p class="text-body-secondary mb-0">matérias prontas para escolher</p>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="card p-4 h-100">
+                <div class="card p-4 h-100" data-revelar style="--atraso: 0ms">
                     <p class="numero mb-1">&lt; 1 min</p>
                     <p class="text-body-secondary mb-0">para registrar um estudo</p>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="card p-4 h-100">
+                <div class="card p-4 h-100" data-revelar style="--atraso: 90ms">
                     <p class="numero mb-1">R$ 0</p>
                     <p class="text-body-secondary mb-0">sem anúncios e sem plano pago</p>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="card p-4 h-100">
+                <div class="card p-4 h-100" data-revelar style="--atraso: 180ms">
                     <p class="numero mb-1">AA</p>
                     <p class="text-body-secondary mb-0">acessível (WCAG 2.1), no celular e no PC</p>
                 </div>
@@ -144,7 +156,7 @@
 {% if not usuario %}
 <section class="pb-2">
     <div class="container">
-        <div class="card card-escuro fundo-grade p-4 p-lg-5">
+        <div class="card card-escuro fundo-grade p-4 p-lg-5" data-revelar>
             <div class="row g-4 align-items-center">
                 <div class="col-lg-8">
                     <h2 class="titulo-display fs-1 mb-2">A próxima prova já tem data. <span class="marca-texto">E o seu plano?</span></h2>

@@ -280,3 +280,23 @@ Assim o site tem **uma cor de marca só** (o índigo, em vários tons). O vermel
 ### 7.6 Copy geral, sem citar matérias ou públicos específicos
 
 A copy não cita mais matérias específicas ("de Cálculo a Direito Civil") nem públicos específicos ("universitários, concursos e ENEM"). O texto fala com **qualquer pessoa que estuda para provas**, e a ilustração do painel usa "Matéria A" e "Matéria B". As matérias específicas continuam só no catálogo, onde são opções de escolha e não propaganda. O mesmo vale para as dicas dos campos, que ficaram gerais: "Comece a digitar o nome da matéria...", "Ex.: capítulo 3, revisão geral...".
+
+### 7.7 Teste de motion na página inicial (branch de teste, fora da produção)
+
+Animações só na página inicial, em arquivos separados (`static/css/motion.css` e `static/js/motion.js`, carregados apenas em `home.html`):
+
+| Movimento | O que faz | Duração |
+|-----------|-----------|---------|
+| Título | Cada palavra sobe de dentro de uma "máscara", uma depois da outra; um sublinhado lavanda se desenha embaixo de "escuro". | ~1 s |
+| Painel ilustrativo | Entra com leve inclinação 3D; os cartões aparecem em sequência; o número de dias conta de 30 até 10; as barras de acerto se enchem. | ~1,5 s |
+| Brilho e inclinação | Um brilho suave segue o mouse na abertura e o painel inclina levemente na direção do mouse (só com mouse, não no celular). | enquanto o usuário mexe |
+| Rolagem | Os cartões de "Como funciona" surgem quando entram na tela; o 153 conta a partir de 0. | ~0,8 s |
+| Interação | A seta do botão principal anda ao passar o mouse; os cartões levantam 4 px; o menu ganha sombra ao rolar. | 0,2 s |
+
+**Cuidados de IHC e acessibilidade:**
+- **WCAG 2.2.2:** cada animação roda uma vez; nada fica se mexendo sozinho, e o que acompanha o mouse depende do próprio usuário.
+- **WCAG 2.3.1:** nada pisca.
+- **Melhoria progressiva:** os estados escondidos só existem quando o JavaScript liga a classe `.motion`. Sem JavaScript, a página aparece completa (conferido: painel com opacidade 1 e contador mostrando 153).
+- **Reduzir movimento:** com a opção do sistema ligada, o script não liga a classe `.motion` e o CSS também desliga tudo (conferido no teste).
+- **Leitor de tela:** o título dividido em palavras continua sendo lido como uma frase. O painel ilustrativo é `aria-hidden`.
+- **Desempenho:** só `transform` e `opacity` são animados (não pesam no navegador), e os eventos do mouse são agrupados com `requestAnimationFrame`.
